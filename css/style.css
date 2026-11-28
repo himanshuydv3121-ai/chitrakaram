@@ -191,13 +191,9 @@ body.ed-page{overflow:hidden}
 dialog.dlg{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:22px;max-width:420px;width:calc(100vw - 32px)}
 dialog.dlg::backdrop{background:rgba(0,0,0,.5)}
 
-/* school project banner (home page) */
-section.school{padding:8px 0 0}
-.school-card{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 28px;box-shadow:var(--shadow);border-left:6px solid #E8590C}
-.school-logo{background:#fff;border-radius:16px;padding:10px;display:flex;justify-content:center}
-.school-logo img{width:100%;height:auto;max-width:300px;display:block}
-.school-txt h2{font-size:clamp(1.3rem,2.6vw,1.8rem);margin-bottom:.35em;color:#0F5AA6}
-[data-theme=dark] .school-txt h2{color:#7FB8F5}
-.school-txt p{margin:0 0 .5em;color:var(--ink)}
-.school-note{color:var(--muted)!important;font-size:.92rem}
-@media(max-width:640px){.school-card{grid-template-columns:1fr;padding:18px;gap:16px}.school-logo img{max-width:240px}}
+/* school collaboration mark beside the brand */
+.brandrow{display:flex;align-items:center;gap:10px;min-width:0}
+.xmark{font-size:1.25rem;line-height:1;color:var(--muted);font-weight:300}
+.schoolmark{height:38px;width:auto;background:#fff;border-radius:8px;padding:3px 5px;display:block;box-shadow:0 0 0 1px var(--line)}
+.ftr .schoolmark{height:32px}
+@media(max-width:560px){.schoolmark{height:30px}.xmark{font-size:1.05rem}.brandrow{gap:7px}}
