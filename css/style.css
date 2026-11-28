@@ -104,7 +104,9 @@ section.sec .sub{color:var(--muted);max-width:40em;margin-bottom:28px}
 .plan .price{font-size:2.2rem;font-weight:700}
 .plan ul{padding-left:18px;margin:0;color:var(--muted);flex:1}
 .plan li{margin:6px 0}
-.ad-slot{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:.8rem;background:var(--bg2);margin:22px auto;max-width:728px}
+.ad-slot{display:none;border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:.8rem;background:var(--bg2);margin:22px auto;max-width:728px}
+.ad-slot.show{display:block}
+.ad-slot.live{border:0;padding:0;background:none;min-height:0}
 /* footer */
 .ftr{border-top:1px solid var(--line);padding:40px 0 24px;background:var(--bg2);margin-top:30px}
 .ftr .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}

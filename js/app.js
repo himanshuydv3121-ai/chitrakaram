@@ -1,6 +1,6 @@
 (function(){
 const PW=window.PW=window.PW||{};
-PW.CONFIG={name:'Chitrakarm',url:'https://www.chitrakarm.in',email:'hello@chitrakarm.in',formEndpoint:''};
+PW.CONFIG={name:'Chitrakarm',url:'https://chitrakarm.vercel.app',email:'hello@chitrakarm.in',formEndpoint:''};
 PW.$=(s,r=document)=>r.querySelector(s);
 PW.$$=(s,r=document)=>[...r.querySelectorAll(s)];
 PW.uid=()=>Math.random().toString(36).slice(2,9);
@@ -81,4 +81,17 @@ PW.mount=function(){
   <small>© ${new Date().getFullYear()} Chitrakarm. All rights reserved.</small></div></footer>`;
 };
 document.addEventListener('DOMContentLoaded',()=>PW.mount());
+/* ads: visitors only ever see a real ad. The empty box is shown to the owner only. */
+PW.initAds=function(){
+  const slots=[...document.querySelectorAll('[data-ad]')];if(!slots.length)return;
+  const A=PW.ADS||{},page=document.body.dataset.page||'',id=(A.slots&&A.slots[page])||A.slot||'';
+  const real=!!(A.client&&id),u=PW.auth&&PW.auth.current(),owner=!!(u&&u.admin);
+  if(real){
+    if(!document.querySelector('script[data-adsense]')){const s=document.createElement('script');s.async=true;s.dataset.adsense='1';s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(A.client);document.head.appendChild(s);}
+    slots.forEach(el=>{el.classList.add('show','live');el.innerHTML='';const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=A.client;ins.dataset.adSlot=id;ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';el.appendChild(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}});
+  }else if(owner){
+    slots.forEach(el=>{el.classList.add('show');el.textContent='Ad space. Only you can see this box. Visitors see nothing here until you add your AdSense details in js/config.js.';});
+  }else{slots.forEach(el=>el.remove());}
+};
+document.addEventListener('DOMContentLoaded',()=>PW.initAds());
 })();

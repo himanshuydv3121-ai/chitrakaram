@@ -6,3 +6,10 @@ PW.SUPABASE={
   url:'https://ayprnaqhvpvhauispsao.supabase.co',
   key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5cHJuYXFodnB2aGF1aXNwc2FvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjA3NzYsImV4cCI6MjExMTM5Njc3Nn0.Vl4PF6gLQ_Gh1g_D_HOVld1HBXYb51AabwdC2i6J04w'
 };
+
+// Ads (Google AdSense). Leave empty until your AdSense account is approved.
+// While empty, visitors see NO ad box at all; only the owner sees a labelled placeholder.
+//   client: your publisher id, like 'ca-pub-1234567890123456'
+//   slot:   the ad unit id used on every page, like '1234567890'
+//   slots:  optional different ad unit per page, like {home:'111', templates:'222'}
+PW.ADS={client:'',slot:'',slots:{}};

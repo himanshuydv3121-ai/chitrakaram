@@ -3,4 +3,4 @@ Allow: /
 Disallow: /dashboard.html
 Disallow: /login.html
 Disallow: /admin.html
-Sitemap: https://www.chitrakarm.in/sitemap.xml
+Sitemap: https://chitrakarm.vercel.app/sitemap.xml
