@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in or Sign up | Chitrakarm</title>
+<meta name="description" content="Log in or create a free Chitrakarm account to save your poster designs.">
+<link rel="canonical" href="https://www.chitrakarm.in/login.html">
+<meta name="theme-color" content="#F26A00">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Log in or Sign up | Chitrakarm"><meta property="og:description" content="Log in or create a free Chitrakarm account to save your poster designs."><meta property="og:url" content="https://www.chitrakarm.in/login.html"><meta property="og:image" content="https://www.chitrakarm.in/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="login" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap"><div class="card form-card">
+ <h1 style="font-size:1.6rem" id="ttl">Welcome back</h1>
+ <p class="sub" style="margin-bottom:16px">Log in to download your posters and edit them later. It is free.</p>
+ <p class="ok" id="why" hidden>Almost there! Log in or create a free account to download your poster. Your design is waiting.</p>
+ <div class="tabs" role="tablist"><button class="on" id="tLogin" type="button">Log in</button><button id="tSign" type="button">Create account</button></div>
+ <form id="f" novalidate>
+  <div class="fld" id="nm" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+  <div class="fld"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+  <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn pri" style="width:100%" id="go">Log in</button>
+ </form>
+ <p style="color:var(--muted);font-size:.82rem;margin:14px 0 0">Your designs are saved to your account so you can open them on any device.</p>
+</div></div></section>
+<script>document.addEventListener('DOMContentLoaded',function(){
+ var sign=false,P=new URLSearchParams(location.search),next=P.get('next')||'dashboard.html';
+ if(!/^[\w\-.?=&%]+$/.test(next))next='dashboard.html';
+ if(PW.auth.current())location.replace(next);
+ var $=PW.$;function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakarm':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent=''}
+ $('#tLogin').onclick=function(){mode(false)};$('#tSign').onclick=function(){mode(true)};if(P.get('mode')==='signup')mode(true);if(P.get('why'))$('#why').hidden=false;
+ $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');b.disabled=true;
+  try{if(sign)await PW.auth.signup($('#name').value,$('#email').value,$('#pw').value);else await PW.auth.login($('#email').value,$('#pw').value);location.href=next}
+  catch(x){$('#err').textContent=x.message}b.disabled=false};
+});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<meta name="robots" content="noindex">
+<script src="js/cms.js"></script>
+</body></html>

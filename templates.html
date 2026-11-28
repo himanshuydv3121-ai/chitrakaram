@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Poster Templates: Festival, Birthday, Wedding, Business | Chitrakarm</title>
+<meta name="description" content="Browse thousands of free poster templates in Hindi, English, Punjabi, Tamil and more. Diwali, Holi, Eid, birthday, wedding, sale and school posters.">
+<link rel="canonical" href="https://www.chitrakarm.in/templates.html">
+<meta name="theme-color" content="#F26A00">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Free Poster Templates: Festival, Birthday, Wedding, Business | Chitrakarm"><meta property="og:description" content="Browse thousands of free poster templates in Hindi, English, Punjabi, Tamil and more. Diwali, Holi, Eid, birthday, wedding, sale and school posters."><meta property="og:url" content="https://www.chitrakarm.in/templates.html"><meta property="og:image" content="https://www.chitrakarm.in/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="templates" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap">
+ <h1 data-cms="templates.1" style="font-size:clamp(1.8rem,4vw,2.6rem)">Poster templates</h1>
+ <p data-cms="templates.2" class="sub">Choose a category and language, then tap a template to customise it.</p>
+ <div class="filters"><input id="q" type="search" placeholder="Search Diwali, birthday, sale…" aria-label="Search templates"><select id="cat" aria-label="Category"></select><select id="lang" aria-label="Language"></select><span id="cnt" style="color:var(--muted);font-size:.9rem"></span></div>
+ <div class="tgrid" id="grid"></div>
+ <p style="text-align:center;margin-top:24px"><button class="btn sec" id="more">Load more</button></p>
+ <div class="ad-slot" role="complementary" aria-label="Advertisement">Advertisement space (paste your AdSense code here)</div>
+</div></section>
+<script>document.addEventListener('DOMContentLoaded',function(){PW.onReady(function(){
+ var P=new URLSearchParams(location.search),f={cat:P.get('cat')||'',lang:P.get('lang')||'',q:P.get('q')||''},list=[],n=0;
+ var cat=document.getElementById('cat'),lang=document.getElementById('lang'),q=document.getElementById('q');
+ cat.innerHTML='<option value="">All categories</option>'+PW.CATEGORIES.map(function(c){return '<option>'+c[0]+'</option>'}).join('');
+ lang.innerHTML='<option value="">All languages</option>'+Object.keys(PW.LANGS).map(function(k){return '<option value="'+k+'">'+PW.LANGS[k].label+'</option>'}).join('');
+ cat.value=f.cat;lang.value=f.lang;q.value=f.q;
+ function open(id){location.href='editor.html?t='+encodeURIComponent(id)}
+ function render(reset){var g=document.getElementById('grid');if(reset){g.innerHTML='';list=PW.filterTemplates(f);n=0}
+  list.slice(n,n+36).forEach(function(m){var c=PW.thumb(m,open);var w=document.createElement('div');w.style.position='relative';w.appendChild(c);PW.adminTools(w,m,function(){render(true)});g.appendChild(w)});n+=36;
+  document.getElementById('more').style.display=n<list.length?'inline-flex':'none';
+  document.getElementById('cnt').textContent=list.length.toLocaleString('en-IN')+' templates'+(list.length?'':' · try a different filter')}
+ cat.onchange=function(){f.cat=cat.value;render(true)};lang.onchange=function(){f.lang=lang.value;render(true)};q.oninput=function(){f.q=q.value;render(true)};
+ document.getElementById('more').onclick=function(){render(false)};render(true);
+})});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script>
+<script src="js/cms.js"></script>
+</body></html>

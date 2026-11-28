@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Chitrakarm | Feedback, Print Orders, Support</title>
+<meta name="description" content="Contact Chitrakarm for support, print order quotes, advertising or feedback. Rate our service.">
+<link rel="canonical" href="https://www.chitrakarm.in/contact.html">
+<meta name="theme-color" content="#F26A00">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Contact Chitrakarm | Feedback, Print Orders, Support"><meta property="og:description" content="Contact Chitrakarm for support, print order quotes, advertising or feedback. Rate our service."><meta property="og:url" content="https://www.chitrakarm.in/contact.html"><meta property="og:image" content="https://www.chitrakarm.in/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="contact" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap"><div class="card form-card" style="max-width:640px">
+ <h1 data-cms="contact.1" style="font-size:1.7rem">Contact us</h1><p data-cms="contact.2" class="sub" style="margin-bottom:16px">Questions, print quotes, business tie-ups or feedback. We read every message.</p>
+ <form id="cf" novalidate>
+  <div class="fld"><label for="cn">Name</label><input id="cn" autocomplete="name" required></div>
+  <div class="fld"><label for="ce">Email</label><input id="ce" type="email" autocomplete="email" required></div>
+  <div class="fld"><label for="ct">Topic</label><select id="ct"><option value="general">General question</option><option value="ads">Advertising</option><option value="bug">Report a problem</option><option value="idea">Template or feature request</option></select></div>
+  <div class="fld"><label for="cm">Message</label><textarea id="cm" rows="5" required></textarea></div>
+  <div class="fld"><label id="rl">Rate our service</label><div class="stars" role="radiogroup" aria-labelledby="rl" id="stars"></div><small id="rt" style="color:var(--muted)">Optional</small></div>
+  <p class="err" id="cerr" role="alert"></p><p class="ok" id="cok" role="status"></p>
+  <button class="btn pri" style="width:100%" id="csend">Send message</button>
+ </form></div></div></section>
+<script>document.addEventListener('DOMContentLoaded',function(){
+ var rating=0,labels=['Poor','Fair','Good','Very good','Excellent'],st=PW.$('#stars'),P=new URLSearchParams(location.search);
+ if(P.get('topic'))PW.$('#ct').value=P.get('topic');
+ for(var i=1;i<=5;i++){(function(i){var b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('role','radio');b.setAttribute('aria-label',i+' star'+(i>1?'s':''));b.setAttribute('aria-checked','false');
+  b.onclick=function(){rating=i;[].forEach.call(st.children,function(x,j){x.classList.toggle('on',j<i);x.setAttribute('aria-checked',j===i-1)});PW.$('#rt').textContent=labels[i-1]};st.appendChild(b)})(i)}
+ PW.$('#cf').onsubmit=async function(e){e.preventDefault();var n=PW.$('#cn').value.trim(),em=PW.$('#ce').value.trim(),m=PW.$('#cm').value.trim(),t=PW.$('#ct').value;
+  if(!n||!/^\S+@\S+\.\S+$/.test(em)||m.length<5){PW.$('#cerr').textContent='Please fill in your name, a valid email and a message.';return}
+  PW.$('#cerr').textContent='';var data={name:n,email:em,topic:t,message:m,rating:rating||null,page:location.href};
+  try{var arr=JSON.parse(PW.ls.get('pw_feedback','[]'));arr.push(Object.assign({at:Date.now()},data));PW.ls.set('pw_feedback',JSON.stringify(arr))}catch(x){}
+  if(PW.backend&&PW.backend.on){try{await PW.backend.sendMessage(data);PW.$('#cok').textContent='Thank you! Your message has been sent.';PW.$('#cf').reset();rating=0;[].forEach.call(st.children,function(x){x.classList.remove('on')});PW.$('#rt').textContent='Optional';return}catch(x){PW.$('#cerr').textContent=x.message||'Could not send. Please try again.';return}}
+  var ep=PW.CONFIG.formEndpoint;
+  if(ep){try{var r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;PW.$('#cok').textContent='Thank you! We will reply soon.';PW.$('#cf').reset();return}catch(x){PW.$('#cerr').textContent='Could not send right now. Opening your email app instead.'}}
+  var body='Name: '+n+'\nEmail: '+em+'\nTopic: '+t+'\nRating: '+(rating?rating+'/5':'not given')+'\n\n'+m;
+  location.href='mailto:'+PW.CONFIG.email+'?subject='+encodeURIComponent('Chitrakarm: '+t)+'&body='+encodeURIComponent(body);
+ };
+});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+
+<script src="js/cms.js"></script>
+</body></html>

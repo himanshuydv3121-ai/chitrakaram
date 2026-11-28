@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Chitrakarm</title>
+<meta name="description" content="Admin dashboard.">
+<link rel="canonical" href="https://www.chitrakarm.in/admin.html">
+<meta name="theme-color" content="#F26A00">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Admin | Chitrakarm"><meta property="og:description" content="Admin dashboard."><meta property="og:url" content="https://www.chitrakarm.in/admin.html"><meta property="og:image" content="https://www.chitrakarm.in/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="admin" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec" style="padding:40px 0"><div class="wrap">
+ <h1 style="font-size:1.8rem">Admin</h1><p class="sub" id="who" style="margin-bottom:18px">Checking access…</p>
+ <div id="app" hidden>
+  <div class="grid g4" id="stats"></div>
+  <h2 style="margin-top:32px;font-size:1.3rem">Messages and ratings</h2>
+  <div class="filters"><select id="fs" aria-label="Filter by status"><option value="">All</option><option value="new">New</option><option value="read">Read</option><option value="done">Done</option></select><select id="ft" aria-label="Filter by topic"><option value="">All topics</option><option>general</option><option>print</option><option>pro</option><option>ads</option><option>bug</option><option>idea</option></select><button class="btn sec sm" id="csv">Export CSV</button></div>
+  <div id="msgs" style="display:grid;gap:12px"></div>
+  <h2 style="margin-top:32px;font-size:1.3rem">Templates</h2>
+  <p class="sub" style="margin-bottom:12px">Your published templates, and built-in ones you have hidden. Use the gallery to hide more: open <a href="templates.html">Templates</a> while logged in and press Hide on any card.</p>
+  <h3 style="font-size:1rem">Your templates (<span id="nCustom">0</span>)</h3><div class="tgrid" id="myTpl"></div>
+  <h3 style="font-size:1rem;margin-top:24px">Hidden built-in templates (<span id="nHidden">0</span>)</h3><div class="tgrid" id="hidTpl"></div>
+  <h2 style="margin-top:32px;font-size:1.3rem">Users</h2>
+  <div style="overflow:auto"><table id="users" style="border-collapse:collapse;width:100%;font-size:.9rem"></table></div>
+ </div></div></section>
+<script>document.addEventListener('DOMContentLoaded',async function(){
+ var $=PW.$,who=$('#who');
+ if(!PW.backend||!PW.backend.on){who.textContent='The admin page needs the Supabase backend. Add your keys in js/config.js (see SETUP.md).';return}
+ var u=PW.auth.current();if(!u){location.replace('login.html?next=admin.html');return}
+ var sb=PW.backend.client,me=await sb.from('profiles').select('is_admin').eq('id',u.id).maybeSingle();
+ if(!me.data||!me.data.is_admin){who.textContent='This page is for administrators only.';return}
+ who.textContent='Signed in as '+u.email;$('#app').hidden=false;
+ var rows=[];
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ async function stats(){
+  var a=await sb.from('profiles').select('*',{count:'exact',head:true}),b=await sb.from('designs').select('*',{count:'exact',head:true}),c=await sb.from('messages').select('rating,status');
+  var rs=(c.data||[]).filter(function(m){return m.rating}),avg=rs.length?(rs.reduce(function(s,m){return s+m.rating},0)/rs.length).toFixed(1):'–';
+  var items=[['Users',a.count],['Saved designs',b.count],['Hidden templates',(PW.hiddenSet||new Set()).size],['Average rating',avg+(rs.length?' / 5 ('+rs.length+')':'')],['New messages',(c.data||[]).filter(function(m){return m.status==='new'}).length]];
+  var g=$('#stats');g.innerHTML='';items.forEach(function(i){var d=el('div','card');d.append(el('p',null,i[0]),el('div','price',String(i[1]==null?'–':i[1])));g.appendChild(d)})}
+ function draw(){var fs=$('#fs').value,ft=$('#ft').value,box=$('#msgs');box.innerHTML='';
+  var list=rows.filter(function(m){return(!fs||m.status===fs)&&(!ft||m.topic===ft)});
+  if(!list.length)box.appendChild(el('p',null,'No messages match.'));
+  list.forEach(function(m){var c=el('div','card');
+   var h=el('div');h.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between';
+   var t=el('strong',null,m.name+' · '+m.topic+(m.rating?' · '+'★'.repeat(m.rating):''));h.append(t,el('small',null,new Date(m.created_at).toLocaleString('en-IN')));
+   var em=el('a',null,m.email);em.href='mailto:'+encodeURIComponent(m.email).replace('%40','@');
+   var body=el('p',null,m.message);body.style.cssText='white-space:pre-wrap;margin:8px 0;color:var(--ink)';
+   var a=el('div','seg');['new','read','done'].forEach(function(s){var b=el('button',m.status===s?'on':'',s);b.type='button';b.onclick=async function(){var r=await sb.from('messages').update({status:s}).eq('id',m.id);if(r.error)return PW.toast(r.error.message);m.status=s;draw();stats()};a.appendChild(b)});
+   var d=el('button',null,'Delete');d.type='button';d.style.color='var(--danger)';d.onclick=async function(){if(!confirm('Delete this message?'))return;var r=await sb.from('messages').delete().eq('id',m.id);if(r.error)return PW.toast(r.error.message);rows=rows.filter(function(x){return x.id!==m.id});draw();stats()};a.appendChild(d);
+   c.append(h,em,body,a);box.appendChild(c)})}
+ async function load(){var r=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(500);if(r.error)return PW.toast(r.error.message);rows=r.data;draw()}
+ async function users(){var r=await sb.from('profiles').select('name,email,is_admin,created_at').order('created_at',{ascending:false}).limit(500),t=$('#users');t.innerHTML='';
+  var hd=el('tr');['Name','Email','Joined','Role'].forEach(function(x){var th=el('th',null,x);th.style.cssText='text-align:left;padding:8px;border-bottom:2px solid var(--line)';hd.appendChild(th)});t.appendChild(hd);
+  (r.data||[]).forEach(function(p){var tr=el('tr');[p.name||'–',p.email||'–',new Date(p.created_at).toLocaleDateString('en-IN'),p.is_admin?'Admin':'User'].forEach(function(x){var td=el('td',null,x);td.style.cssText='padding:8px;border-bottom:1px solid var(--line)';tr.appendChild(td)});t.appendChild(tr)})}
+ $('#fs').onchange=draw;$('#ft').onchange=draw;
+ $('#csv').onclick=function(){var q=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  var out=[['date','name','email','topic','rating','status','message']].concat(rows.map(function(m){return[m.created_at,m.name,m.email,m.topic,m.rating,m.status,m.message]})).map(function(r){return r.map(q).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv'}));a.download='chitrakarm-messages.csv';a.click()};
+ async function tpls(){
+  await PW.reloadCustom();var my=$('#myTpl'),hid=$('#hidTpl');my.innerHTML='';hid.innerHTML='';
+  var open=function(){};
+  PW.myCustom.forEach(function(m){var w=document.createElement('div');w.style.position='relative';var c=PW.thumb(m,function(){location.href='editor.html?tpl='+encodeURIComponent(m.dbid)});w.appendChild(c);
+   var b=el('button','btn sec sm',m.published?'Unpublish':'Publish');b.type='button';b.style.cssText='width:100%;margin-top:6px';b.onclick=async function(){var r=await sb.from('templates').update({published:!m.published}).eq('id',m.dbid);if(r.error)return PW.toast(r.error.message);tpls();stats()};
+   PW.adminTools(w,m,tpls);w.appendChild(b);my.appendChild(w)});
+  $('#nCustom').textContent=PW.myCustom.length;if(!PW.myCustom.length)my.appendChild(el('p',null,'None yet. Design a poster in the editor and press Publish as template.'));
+  var hs=PW.BUILTIN.filter(function(m){return PW.hiddenSet.has(m.id)}).slice(0,60);
+  hs.forEach(function(m){var w=document.createElement('div');w.appendChild(PW.thumb(m,open));var b=el('button','btn sec sm','Restore');b.type='button';b.style.cssText='width:100%;margin-top:6px';b.onclick=async function(){var r=await sb.from('hidden_templates').delete().eq('id',m.id);if(r.error)return PW.toast(r.error.message);tpls();stats()};w.appendChild(b);hid.appendChild(w)});
+  $('#nHidden').textContent=PW.hiddenSet.size;if(!PW.hiddenSet.size)hid.appendChild(el('p',null,'Nothing hidden.'));
+ }
+ stats();load();users();tpls();
+});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script>
+<script src="js/cms.js"></script>
+</body></html>
