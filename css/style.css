@@ -197,3 +197,6 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.5)}
 .schoolmark{height:38px;width:auto;background:#fff;border-radius:8px;padding:3px 5px;display:block;box-shadow:0 0 0 1px var(--line)}
 .ftr .schoolmark{height:32px}
 @media(max-width:560px){.schoolmark{height:30px}.xmark{font-size:1.05rem}.brandrow{gap:7px}}
+.byline{font-size:.7rem;line-height:1.25;color:var(--muted);font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+@media(max-width:900px){.hdr .byline{display:none}}
+.ftr .byline br{display:none}
