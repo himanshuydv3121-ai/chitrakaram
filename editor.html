@@ -21,13 +21,13 @@
 <div class="ed" id="ed" data-tab="templates">
 <div class="ed-top">
  <input type="text" id="dname" placeholder="Poster name" aria-label="Poster name">
- <select id="sizeSel" aria-label="Poster size"></select>
+ <select id="sizeSel" aria-label="Poster size"></select><button class="minibtn" id="safeBtn" type="button" hidden title="Show the area YouTube may cover">Safe zone</button>
  <button class="btn sec sm" id="undo" aria-label="Undo">↶</button><button class="btn sec sm" id="redo" aria-label="Redo">↷</button>
  <span class="sp"></span>
  <button class="btn sec sm" id="pubBtn" hidden>Publish as template</button><button class="btn sec sm" id="saveBtn">Save</button><button class="btn sec sm" id="shareBtn">Share</button>
  <div class="menu" id="expMenu"><button class="btn pri sm" id="expBtn">Download ▾</button>
   <div class="pop"><label style="font-size:.78rem;font-weight:600;color:var(--muted)">Quality</label><select id="expScale" aria-label="Export quality" style="margin:4px 0 8px"><option value="1">Standard</option><option value="2" selected>High (2×)</option><option value="3">Print (3×)</option></select>
-  <button class="minibtn" data-exp="png">PNG image</button><button class="minibtn" data-exp="jpg">JPG image</button><button class="minibtn" data-exp="pdf">PDF</button></div></div>
+  <button class="minibtn" data-exp="png">PNG image</button><button class="minibtn" data-exp="jpg">JPG image</button><button class="minibtn" data-exp="pdf">PDF</button><button class="minibtn" id="ytExp" data-exp="yt" hidden>YouTube JPG (under 2 MB)</button></div></div>
 </div>
 <div class="ed-lcol">
  <div class="ed-tabs" role="tablist"><button data-tab="templates" class="on">Templates</button><button data-tab="add">Add</button><button data-tab="bg">Background</button><button data-tab="edit">Edit</button></div>
@@ -68,6 +68,6 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/editor.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/editor.js"></script>
 <script src="js/cms.js"></script>
 </body></html>

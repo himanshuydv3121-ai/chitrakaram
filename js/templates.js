@@ -95,7 +95,7 @@ const O=[
 ['movie','Entertainment','Movie Night',{en:['Movie Night','Popcorn • Friends • Fun','Date • Venue • Time']}],
 ['garba','Entertainment','Garba Night',{en:['Garba Night','Dance to the rhythm of celebration','Date • Venue • Time'],gu:['ગરબા નાઈટ','ઉત્સવના તાલે ઝૂમો','તારીખ • સ્થળ • સમય']}]
 ];
-PW.CATEGORIES=[['Festivals','🪔'],['Celebrations','🎂'],['Business','🛍️'],['Education','🎓'],['Social','🌱'],['Sports','🏏'],['Quotes','💬'],['Religious','🙏'],['Entertainment','🎶']];
+PW.CATEGORIES=[['Festivals','🪔'],['Celebrations','🎂'],['Business','🛍️'],['Education','🎓'],['Social','🌱'],['Sports','🏏'],['Quotes','💬'],['Religious','🙏'],['Entertainment','🎶'],['YouTube Thumbnails','▶️'],['Photo Posters','📸'],['Profile Pictures','🙂'],['Flyers','📄'],['Social Media','📱'],['Logos','✒️'],['Link in Bio','🔗'],['Cards','💌'],['Flashcards','🧠'],['Anime','⚡'],['Sketch','✏️'],['Wallpapers','🌌']];
 
 // palettes: c1,c2 background; main = headline, sub = body text, acc = accent, band/onBand = filled strips, pc = pattern colour
 PW.PALETTES=[
@@ -120,13 +120,14 @@ O.forEach((o,oi)=>{for(const lang in o[3])for(let l=0;l<4;l++)for(let p=0;p<9;p+
 PW.TEMPLATES=meta;PW.BUILTIN=meta.slice();PW.CUSTOM={};PW.hiddenSet=new Set();
 PW.filterTemplates=function(f){
   f=f||{};const q=(f.q||'').toLowerCase().trim();
-  return meta.filter(m=>(!f.cat||m.cat===f.cat)&&(!f.lang||m.lang===f.lang)&&(!q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||m.occ.includes(q)));
+  return meta.filter(m=>(!f.cat||m.cat===f.cat)&&(!f.lang||m.lang===f.lang)&&(!q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||m.occ.includes(q)||(m.tags&&m.tags.toLowerCase().includes(q))));
 };
 
 function hsize(t,lay){const n=[...t].length;let s=n<=8?175:n<=14?150:n<=22?122:n<=32?98:80;if(lay===3)s=Math.min(s,n<=12?125:n<=22?100:84);return s;}
 function T(o){return PW.newText(o);}
 function S(type,o){return PW.newShape(type,o);}
 PW.buildTemplate=function(id){
+  if(id.indexOf('m:')===0&&PW.MK)return PW.MK.build(id);
   if(id.indexOf('c:')===0){const r=PW.CUSTOM[id];if(!r)return PW.buildTemplate('birthday:en:0:0');const d=JSON.parse(JSON.stringify(r.design));d.id=PW.uid();d.name=r.name;d.layers.forEach(l=>{if(!l.id)l.id=PW.uid();});return d;}
   const[occ,lang,pi,li]=id.split(':');const p=PW.PALETTES[+pi],lay=+li,o=O.find(x=>x[0]===occ),L=PW.LANGS[lang],tx=o[3][lang];
   const oi=O.indexOf(o),hf=L.fonts[(oi+lay*3+(+pi))%L.fonts.length],sf=L.sub,lh=L.ind?1.38:1.15;
@@ -171,7 +172,7 @@ PW.reloadCustom=async function(){
   const[t,h]=await Promise.all([sb.from('templates').select('id,name,category,lang,design,published,created_at').order('created_at',{ascending:false}).limit(500),sb.from('hidden_templates').select('id')]);
   if(t.error&&h.error)return;
   PW.hiddenSet=new Set((h.data||[]).map(x=>x.id));PW.CUSTOM={};const custom=[];
-  (t.data||[]).forEach(r=>{if(!PW.LANGS[r.lang])return;PW.CUSTOM['c:'+r.id]=r;custom.push({id:'c:'+r.id,occ:'custom',name:r.name,cat:r.category,lang:r.lang,pal:0,lay:0,custom:true,published:r.published,dbid:r.id});});
+  (t.data||[]).forEach(r=>{if(!PW.LANGS[r.lang])return;PW.CUSTOM['c:'+r.id]=r;custom.push({id:'c:'+r.id,occ:'custom',name:r.name,cat:r.category,lang:r.lang,pal:0,lay:0,w:(r.design&&r.design.w)||1080,h:(r.design&&r.design.h)||1350,custom:true,published:r.published,dbid:r.id});});
   meta.length=0;custom.filter(c=>c.published).forEach(c=>meta.push(c));PW.BUILTIN.forEach(m=>{if(!PW.hiddenSet.has(m.id))meta.push(m);});
   PW.myCustom=custom;
 };
@@ -200,11 +201,16 @@ const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forE
 async function pump(){if(busy)return;busy=true;
   while(q.length){const b=q.shift();try{const d=PW.buildTemplate(b._id);await PW.ensureFonts(d);PW.renderDesign(b.firstChild,d);b.classList.add('ready');}catch(e){}await new Promise(r=>setTimeout(r,0));}
   busy=false;}
+PW.isWide=m=>!!(m.w&&m.h&&m.w/m.h>1.2);
+PW.addBuiltin=function(list){PW.BUILTIN=list;meta.length=0;list.forEach(m=>meta.push(m));};
 PW.thumb=function(m,onPick){
   const b=document.createElement('button');b.type='button';b.className='tcard';b._id=m.id;
-  b.setAttribute('aria-label',m.name+' poster template ('+PW.LANGS[m.lang].label+', '+PW.PALETTES[m.pal].n+')');
-  const c=document.createElement('canvas');c.width=270;c.height=338;b.appendChild(c);
-  const n=document.createElement('span');n.className='nm';n.textContent=m.name+' · '+PW.LANGS[m.lang].label;b.appendChild(n);
+  const mod=!!m.modern,pal=mod?PW.MPAL[m.pal]:PW.PALETTES[m.pal];
+  b.setAttribute('aria-label',m.name+' template ('+PW.LANGS[m.lang].label+', '+(pal?pal.n:'')+')');
+  const w=m.w||1080,h=m.h||1350,c=document.createElement('canvas');
+  const cw=w>h?400:270;c.width=cw;c.height=Math.round(cw*h/w);b.style.aspectRatio=w+'/'+h;if(w/h>1.2)b.style.gridColumn='span 2';
+  b.appendChild(c);
+  const n=document.createElement('span');n.className='nm';n.textContent=m.name+(m.lang==='hi'&&mod?' · हिन्दी':mod?'':' · '+PW.LANGS[m.lang].label);b.appendChild(n);
   b.onclick=()=>onPick(m.id);
   if(io)io.observe(b);else q.push(b),pump();
   return b;

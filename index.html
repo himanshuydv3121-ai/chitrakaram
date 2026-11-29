@@ -31,7 +31,7 @@
 
 <section class="sec"><div class="wrap">
  <h2 data-cms="index.3">Pick your occasion</h2><p data-cms="index.4" class="sub">Nine categories, more than sixty occasions, each in many languages and colour themes.</p>
- <div class="grid g4"><a class="cat" href="templates.html?cat=Festivals"><span>🪔</span>Festivals</a><a class="cat" href="templates.html?cat=Celebrations"><span>🎂</span>Celebrations</a><a class="cat" href="templates.html?cat=Business"><span>🛍️</span>Business</a><a class="cat" href="templates.html?cat=Education"><span>🎓</span>Education</a><a class="cat" href="templates.html?cat=Social"><span>🌱</span>Social</a><a class="cat" href="templates.html?cat=Sports"><span>🏏</span>Sports</a><a class="cat" href="templates.html?cat=Quotes"><span>💬</span>Quotes</a><a class="cat" href="templates.html?cat=Religious"><span>🙏</span>Religious</a><a class="cat" href="templates.html?cat=Entertainment"><span>🎶</span>Entertainment</a></div>
+ <div class="grid g4"><a class="cat" href="templates.html?cat=Festivals"><span>🪔</span>Festivals</a><a class="cat" href="templates.html?cat=Celebrations"><span>🎂</span>Celebrations</a><a class="cat" href="templates.html?cat=Business"><span>🛍️</span>Business</a><a class="cat" href="templates.html?cat=Education"><span>🎓</span>Education</a><a class="cat" href="templates.html?cat=Social"><span>🌱</span>Social</a><a class="cat" href="templates.html?cat=Sports"><span>🏏</span>Sports</a><a class="cat" href="templates.html?cat=Quotes"><span>💬</span>Quotes</a><a class="cat" href="templates.html?cat=Religious"><span>🙏</span>Religious</a><a class="cat" href="templates.html?cat=Entertainment"><span>🎶</span>Entertainment</a><a class="cat" href="templates.html?cat=YouTube%20Thumbnails"><span>▶️</span>YouTube Thumbnails</a><a class="cat" href="templates.html?cat=Photo%20Posters"><span>📸</span>Photo Posters</a><a class="cat" href="templates.html?cat=Profile%20Pictures"><span>🙂</span>Profile Pictures</a><a class="cat" href="templates.html?cat=Flyers"><span>📄</span>Flyers</a><a class="cat" href="templates.html?cat=Social%20Media"><span>📱</span>Social Media</a><a class="cat" href="templates.html?cat=Logos"><span>✒️</span>Logos</a><a class="cat" href="templates.html?cat=Link%20in%20Bio"><span>🔗</span>Link in Bio</a><a class="cat" href="templates.html?cat=Cards"><span>💌</span>Cards</a><a class="cat" href="templates.html?cat=Flashcards"><span>🧠</span>Flashcards</a><a class="cat" href="templates.html?cat=Anime"><span>⚡</span>Anime</a><a class="cat" href="templates.html?cat=Sketch"><span>✏️</span>Sketch</a><a class="cat" href="templates.html?cat=Wallpapers"><span>🌌</span>Wallpapers</a></div>
 </div></section>
 <section class="sec alt"><div class="wrap">
  <h2 data-cms="index.5">Trending templates</h2><p data-cms="index.6" class="sub">Tap any poster to open it in the editor.</p>
@@ -56,7 +56,7 @@
  var open=function(id){location.href='editor.html?t='+encodeURIComponent(id)};
  var hero=['diwali:hi:1:0','birthday:en:8:1','holi:en:3:3'],st=document.getElementById('heroStack');
  hero.forEach(function(id){var m=all.find(function(x){return x.id===id})||all[0];st.appendChild(PW.thumb(m,open))});
- var tr=document.getElementById('trend');all.slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
+ var tr=document.getElementById('trend');all.filter(function(m){return !PW.isWide(m)}).slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
  document.getElementById('totalCount').textContent=all.length.toLocaleString('en-IN');
 })});</script>
 </main>
@@ -64,6 +64,6 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script>
 <script src="js/cms.js"></script>
 </body></html>
