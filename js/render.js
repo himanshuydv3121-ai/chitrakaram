@@ -138,7 +138,7 @@ PW.renderDesign=function(canvas,d,o){
 PW.layerBox=function(L){return{w:L.w,h:L.type==='text'?(L._h||L.size*1.2):L.h};};
 PW.hitLayer=function(d,px,py,pad){
   pad=pad||0;
-  for(let i=d.layers.length-1;i>=0;i--){const L=d.layers[i];if(L.hidden)continue;
+  for(let i=d.layers.length-1;i>=0;i--){const L=d.layers[i];if(L.hidden||L.locked)continue;
     const dx=px-L.x,dy=py-L.y,a=-rad(L.rot||0),lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a),bx=PW.layerBox(L);
     if(Math.abs(lx)<=bx.w/2+pad&&Math.abs(ly)<=bx.h/2+pad)return L;}
   return null;

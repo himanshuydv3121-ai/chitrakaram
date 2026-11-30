@@ -21,12 +21,17 @@
 
 <section class="hero"><div class="wrap">
  <div>
+  <span class="eyebrow"><i></i>Free poster maker · made with MBLM School</span>
   <h1 data-cms="index.1">Poster banao, kisi bhi mauke ke liye.</h1>
   <p data-cms="index.2" class="lead">Thousands of free poster templates for Diwali, birthdays, weddings, sales and every occasion in between. Edit the text in 30+ scripts, then download or share on WhatsApp in seconds.</p>
   <div class="cta"><a data-cms="index.23" class="btn pri" href="templates.html">Browse templates</a><a data-cms="index.24" class="btn sec" href="editor.html">Start from scratch</a></div>
   <div class="chips" aria-label="Popular"><a data-cms="index.25" class="chip" href="templates.html?cat=Festivals">🪔 Diwali</a><a data-cms="index.26" class="chip" href="templates.html?cat=Celebrations">🎂 Birthday</a><a data-cms="index.27" class="chip" href="templates.html?cat=Business">🛍️ Sale</a><a data-cms="index.28" class="chip" href="templates.html?cat=Celebrations">💍 Wedding</a><a data-cms="index.29" class="chip" href="templates.html?cat=Festivals">🇮🇳 Independence Day</a></div>
  </div>
- <div class="stack" id="heroStack" aria-hidden="true"></div>
+ <div class="mockwrap" aria-hidden="true"><div class="mock"><div class="mk-bar"><i></i><i></i><i></i><span>Ctrl K · search or add anything</span></div>
+  <div class="mk-body"><div class="mk-layers"><b>Layers</b><div class="ly on">T Heading</div><div class="ly">▭ Banner</div><div class="ly">▣ Photo</div><div class="ly">◯ Circle</div><div class="ly">T Subtitle</div></div>
+  <div class="mk-canvas" id="heroStack"></div>
+  <div class="mk-props"><b>Properties</b>Size<div class="sl" style="--w:70%"></div>Opacity<div class="sl" style="--w:92%"></div>Glow<div class="sl" style="--w:45%"></div>Colour<div class="sw2"><i></i><i></i><i></i></div></div></div></div>
+  <div class="mk-float f1" id="heroF1"></div><div class="mk-float f2" id="heroF2"></div></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -35,6 +40,8 @@
 </div></section>
 <section class="sec alt"><div class="wrap">
  <h2 data-cms="index.5">Trending templates</h2><p data-cms="index.6" class="sub">Tap any poster to open it in the editor.</p>
+ <div class="bento" id="bento"></div>
+ <h3 style="margin:34px 0 14px;font-size:1.1rem">More to start from</h3>
  <div class="tgrid" id="trend"></div>
  <p style="text-align:center;margin-top:24px"><a class="btn sec" href="templates.html">See all <span id="totalCount">thousands of</span> templates</a></p>
 </div></section>
@@ -54,8 +61,15 @@
 <script>document.addEventListener('DOMContentLoaded',function(){PW.onReady(function(){
  var all=PW.TEMPLATES,pick=function(occ,lang,pal,lay){return occ+':'+lang+':'+pal+':'+lay};
  var open=function(id){location.href='editor.html?t='+encodeURIComponent(id)};
- var hero=['diwali:hi:1:0','birthday:en:8:1','holi:en:3:3'],st=document.getElementById('heroStack');
- hero.forEach(function(id){var m=all.find(function(x){return x.id===id})||all[0];st.appendChild(PW.thumb(m,open))});
+ var hero=['diwali:hi:1:0','birthday:en:8:1','holi:en:3:3'],ids=['heroStack','heroF1','heroF2'];
+ hero.forEach(function(id,i){var m=all.find(function(x){return x.id===id})||all[i];document.getElementById(ids[i]).appendChild(PW.thumb(m,open))});
+ var by=function(cat,i,w){var l=PW.filterTemplates({cat:cat,lang:'',q:''});var f=l.filter(function(m){return PW.isWide(m)===w});if(f.length)l=f;return l[i%Math.max(1,l.length)]||all[i]};
+ var bn=document.getElementById('bento'),tiles=[['Festivals',0,'w2 h2'],['YouTube Thumbnails',2,'w2'],['Anime',1,'h2'],['Profile Pictures',1,''],['TXT'],['Logos',2,''],['Flashcards',1,'w2'],['Link in Bio',1,''],['Social Media',3,''],['Cards',1,'']];
+ tiles.forEach(function(t){var d=document.createElement('div');d.className='bt '+(t[0]==='TXT'?'txt':t[2]);
+  if(t[0]==='TXT'){d.innerHTML='<big id="bentoCount">30,000+</big><span>templates for flyers, thumbnails, DPs, cards and more</span><a class="btn pri sm" href="templates.html">Explore all</a>';}
+  else{var m=by(t[0],t[1],t[2]==='w2');if(m)d.appendChild(PW.thumb(m,open));}
+  bn.appendChild(d)});
+ var bc=document.getElementById('bentoCount');if(bc)bc.textContent=(Math.floor(all.length/1000)*1000).toLocaleString('en-IN')+'+';
  var tr=document.getElementById('trend');all.filter(function(m){return !PW.isWide(m)}).slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
  document.getElementById('totalCount').textContent=all.length.toLocaleString('en-IN');
 })});</script>

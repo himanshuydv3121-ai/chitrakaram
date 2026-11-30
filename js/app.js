@@ -8,9 +8,13 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch
 PW.ls=ls;
 
 /* theme */
-const saved=ls.get('pw_theme',null);
-document.documentElement.dataset.theme=saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-PW.toggleTheme=function(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;ls.set('pw_theme',t);const b=PW.$('#themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';};
+PW.THEMES=[['light','Classic Light','#F26A00'],['gold','Saffron Gold','#FFB300'],['neon','Neon','#FF2D95']];
+const TC={light:'#F26A00',gold:'#0b0906',neon:'#07070d'};
+let saved=ls.get('pw_theme',null);if(saved==='dark'||saved==='midnight')saved='gold';if(saved==='aurora')saved='neon';
+if(!PW.THEMES.some(t=>t[0]===saved))saved=matchMedia('(prefers-color-scheme: dark)').matches?'gold':'light';
+document.documentElement.dataset.theme=saved;
+PW.setTheme=function(t){if(!PW.THEMES.some(x=>x[0]===t))return;document.documentElement.dataset.theme=t;ls.set('pw_theme',t);PW.$$('.tsw').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[t];};
+PW.toggleTheme=function(){const k=PW.THEMES.map(t=>t[0]),n=k[(k.indexOf(document.documentElement.dataset.theme)+1)%k.length];PW.setTheme(n);};
 
 /* logo: peacock feather (mor pankh) */
 let _lg=0;
@@ -70,8 +74,8 @@ PW.mount=function(){
     <button class="iconbtn burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
     <nav class="nav" id="nav" aria-label="Main">${NAV.map((n,i)=>`<a href="${n[0]}" data-cms="nav.${i+1}" class="${n[0].startsWith(page)&&page?'on':''}">${n[1]}</a>`).join('')}
     ${u?`${u.admin?'<a href="admin.html">Admin</a>':''}<a href="dashboard.html" class="${page==='dashboard'?'on':''}">My designs</a><a href="#" id="logoutBtn">Log out</a>`:`<a href="login.html" class="${page==='login'?'on':''}">Log in</a>`}
-    <button class="iconbtn" id="themeBtn" aria-label="Toggle dark mode">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></nav></div></header>`;
-    PW.$('#themeBtn').onclick=PW.toggleTheme;
+    <div class="themes" role="group" aria-label="Colour theme">${PW.THEMES.map(t=>`<button type="button" class="tsw${t[0]===document.documentElement.dataset.theme?' on':''}" data-t="${t[0]}" data-tip="${t[1]}" aria-label="${t[1]} theme" aria-pressed="${t[0]===document.documentElement.dataset.theme}"></button>`).join('')}</div></nav></div></header>`;
+    PW.$$('.tsw').forEach(b=>b.onclick=()=>PW.setTheme(b.dataset.t));PW.setTheme(document.documentElement.dataset.theme);
     PW.$('#burger').onclick=e=>{const n=PW.$('#nav');const o=n.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);};
     const lo=PW.$('#logoutBtn');if(lo)lo.onclick=e=>{e.preventDefault();Promise.resolve(PW.auth.logout()).then(()=>{location.href='index.html';});};
   }
