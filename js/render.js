@@ -73,8 +73,8 @@ function drawShape(ctx,L){
   ctx.restore();
 }
 function drawImage(ctx,L){
-  const im=PW.getImage(L.src);if(!im)return;
-  ctx.save();ctx.translate(L.x,L.y);ctx.rotate(rad(L.rot||0));ctx.globalAlpha=L.opacity==null?1:L.opacity;
+  const im=L._bm||PW.getImage(L.src);if(!im)return;
+  ctx.save();ctx.translate(L.x,L.y);ctx.rotate(rad(L.rot||0));ctx.scale(L.flipX?-1:1,L.flipY?-1:1);ctx.globalAlpha=L.opacity==null?1:L.opacity;
   if(L.radius){ctx.beginPath();rr(ctx,-L.w/2,-L.h/2,L.w,L.h,L.radius);ctx.clip();}
   ctx.drawImage(im,-L.w/2,-L.h/2,L.w,L.h);ctx.restore();
 }
@@ -82,7 +82,7 @@ function drawSlot(ctx,L,o){
   const im=L.src?PW.getImage(L.src):null;
   if(!im&&(o.exp||L.src))return;
   const w=L.w,h=L.h,m=Math.min(w,h);
-  ctx.save();ctx.translate(L.x,L.y);ctx.rotate(rad(L.rot||0));ctx.globalAlpha=L.opacity==null?1:L.opacity;
+  ctx.save();ctx.translate(L.x,L.y);ctx.rotate(rad(L.rot||0));ctx.scale(L.flipX?-1:1,L.flipY?-1:1);ctx.globalAlpha=L.opacity==null?1:L.opacity;
   const path=()=>{ctx.beginPath();if(L.shape==='circle')ctx.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);else rr(ctx,-w/2,-h/2,w,h,L.radius||0);};
   path();ctx.save();ctx.clip();
   if(im){const k=Math.max(w/im.width,h/im.height)*(L.zoom||1),dw=im.width*k,dh=im.height*k;
@@ -131,9 +131,11 @@ PW.renderDesign=function(canvas,d,o){
   const b=d.bg,[x0,y0,x1,y1]=gradLine(d.w,d.h,b.angle==null?160:b.angle),g=ctx.createLinearGradient(d.w/2+x0,d.h/2+y0,d.w/2+x1,d.h/2+y1);
   g.addColorStop(0,b.c1);g.addColorStop(1,b.c2);ctx.fillStyle=g;ctx.fillRect(0,0,d.w,d.h);
   drawPattern(ctx,d.w,d.h,b.pattern);
+  const one=(c,L,o)=>{
+    if(L.type==='text'){if(L.text!=='')drawText(c,L);else{c.save();c.font=fontStr(L);L._h=L.size*(L.lh||1.2);c.restore();}}
+    else if(L.type==='image')drawImage(c,L);else if(L.type==='slot')drawSlot(c,L,o);else drawShape(c,L);};
   for(const L of d.layers){if(L.hidden)continue;
-    if(L.type==='text'){if(L.text!=='')drawText(ctx,L);else{ctx.save();ctx.font=fontStr(L);L._h=L.size*(L.lh||1.2);ctx.restore();}}
-    else if(L.type==='image')drawImage(ctx,L);else if(L.type==='slot')drawSlot(ctx,L,o);else drawShape(ctx,L);}
+    if(PW.fxNeeds&&PW.fxNeeds(L))PW.fxWrap(ctx,canvas,d,L,o,one);else one(ctx,L,o);}
 };
 PW.layerBox=function(L){return{w:L.w,h:L.type==='text'?(L._h||L.size*1.2):L.h};};
 PW.hitLayer=function(d,px,py,pad){

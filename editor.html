@@ -20,32 +20,44 @@
 <main id="main">
 <div class="ed" id="ed" data-tab="templates">
 <div class="ed-top">
+ <nav class="menubar" id="menubar" aria-label="Editor menu"></nav>
  <button class="cmdbtn" id="cmdOpen" type="button" aria-label="Open command bar">⌘ <span>Search or add anything…</span><kbd>Ctrl K</kbd></button>
  <input type="text" id="dname" placeholder="Poster name" aria-label="Poster name">
  <select id="sizeSel" aria-label="Poster size"></select><button class="minibtn" id="safeBtn" type="button" hidden title="Show the area YouTube may cover">Safe zone</button>
- <button class="btn sec sm" id="undo" aria-label="Undo">↶</button><button class="btn sec sm" id="redo" aria-label="Redo">↷</button>
+ <button class="btn sec sm" id="undo" aria-label="Undo" title="Undo (Ctrl Z)">↶</button><button class="btn sec sm" id="redo" aria-label="Redo" title="Redo (Ctrl Y)">↷</button>
  <span class="sp"></span>
  <button class="btn sec sm" id="pubBtn" hidden>Publish as template</button><button class="btn sec sm" id="saveBtn">Save</button><button class="btn sec sm" id="shareBtn">Share</button>
- <div class="menu" id="expMenu"><button class="btn pri sm" id="expBtn">Download ▾</button>
+ <div class="menu" id="expMenu"><button class="btn pri sm" id="expBtn">Export ▾</button>
   <div class="pop"><label style="font-size:.78rem;font-weight:600;color:var(--muted)">Quality</label><select id="expScale" aria-label="Export quality" style="margin:4px 0 8px"><option value="1">Standard</option><option value="2" selected>High (2×)</option><option value="3">Print (3×)</option></select>
-  <button class="minibtn" data-exp="png">PNG image</button><button class="minibtn" data-exp="jpg">JPG image</button><button class="minibtn" data-exp="pdf">PDF</button><button class="minibtn" id="ytExp" data-exp="yt" hidden>YouTube JPG (under 2 MB)</button></div></div>
+  <button class="minibtn" data-exp="png">PNG image</button><button class="minibtn" data-exp="jpg">JPG image</button><button class="minibtn" data-exp="webp">WebP image</button><button class="minibtn" data-exp="pdf">PDF</button><button class="minibtn" id="ytExp" data-exp="yt" hidden>YouTube JPG (under 2 MB)</button></div></div>
 </div>
+<div class="ed-tools" id="tools" role="toolbar" aria-label="Tools"></div>
 <div class="ed-lcol">
- <div class="ed-tabs" role="tablist"><button data-tab="templates" class="on">Templates</button><button data-tab="add">Add</button><button data-tab="layers">Layers</button><button data-tab="bg">Background</button><button data-tab="edit">Edit</button></div>
+ <div class="ed-tabs" role="tablist"><button data-tab="uploads">Uploads</button><button data-tab="templates" class="on">Templates</button><button data-tab="elements">Elements</button><button data-tab="text">Text</button><button data-tab="photos">Photos</button><button data-tab="bg">Backgrounds</button><button data-tab="projects">Projects</button><button data-tab="edit">Edit</button></div>
  <div class="ed-lpanels">
+  <div data-panel="uploads">
+   <button class="btn pri sm" id="upBtn" style="width:100%">Upload photos or logos</button>
+   <p style="color:var(--muted);font-size:.8rem">Click an upload to place it on the canvas. Uploads stay in this session.</p>
+   <div class="upgrid" id="upGrid"></div>
+  </div>
   <div data-panel="templates">
    <div class="filters" style="margin-bottom:10px"><input id="tQ" type="search" placeholder="Search…" aria-label="Search templates" style="max-width:none"><select id="tCat" aria-label="Category"></select><select id="tLang" aria-label="Language"></select></div>
    <p id="tCount" style="color:var(--muted);font-size:.8rem;margin:0 0 8px"></p>
    <div class="tgrid" id="tGrid" style="grid-template-columns:1fr 1fr"></div>
    <p style="text-align:center"><button class="btn sec sm" id="tMore">Load more</button></p>
   </div>
-  <div data-panel="add">
-   <div class="panel-h">Text</div><div class="addgrid"><button class="btn sec sm" id="addHead">Heading</button><button class="btn sec sm" id="addSub">Subheading</button><button class="btn sec sm" id="addScript">Script</button><button class="btn sec sm" id="addHindi">हिन्दी</button></div>
-   <div class="panel-h">Shapes</div><div class="addgrid"><button class="btn sec sm" id="addRect">Rectangle</button><button class="btn sec sm" id="addCircle">Circle</button><button class="btn sec sm" id="addRing">Ring</button><button class="btn sec sm" id="addLine">Line</button></div>
-   <div class="panel-h">Your pictures</div><div class="addgrid"><button class="btn sec sm" id="addImg">Upload photo or logo</button><button class="btn sec sm" id="addBgImg">Photo as background</button></div>
+  <div data-panel="elements">
+   <div class="panel-h">Shapes</div><div class="addgrid"><button class="btn sec sm" id="addRect">Rectangle</button><button class="btn sec sm" id="addRound">Rounded box</button><button class="btn sec sm" id="addCircle">Circle</button><button class="btn sec sm" id="addRing">Ring</button><button class="btn sec sm" id="addLine">Line</button></div>
    <div class="panel-h">Stickers</div><div class="emo" id="emo"></div>
   </div>
-  <div data-panel="layers"><div class="panel-h">Layers <small style="font-weight:500;color:var(--muted)">top first</small></div><div class="lyrs" id="lyrs"></div></div>
+  <div data-panel="text">
+   <div class="panel-h">Add text</div><div class="addgrid"><button class="btn sec sm" id="addHead">Heading</button><button class="btn sec sm" id="addSub">Subheading</button><button class="btn sec sm" id="addScript">Script</button><button class="btn sec sm" id="addHindi">हिन्दी</button></div>
+   <div class="panel-h">Text styles</div><div class="addgrid" id="tstyles"></div>
+  </div>
+  <div data-panel="photos">
+   <div class="panel-h">Your pictures</div><div class="addgrid"><button class="btn sec sm" id="addImg">Upload photo or logo</button><button class="btn sec sm" id="addBgImg">Photo as background</button></div>
+   <div class="panel-h">Photo frames</div><p style="color:var(--muted);font-size:.8rem;margin:0 0 8px">Add a frame, then click it to fill it with your photo.</p><div class="addgrid" id="frames"></div>
+  </div>
   <div data-panel="bg" class="props">
    <div class="panel-h">Colour themes</div><div class="sw" id="bgSw"></div>
    <div class="panel-h">Custom colours</div>
@@ -53,10 +65,19 @@
    <div class="panel-h">Pattern</div>
    <div class="row"><label>Style</label><select id="patSel" data-bg="pattern.kind"></select></div><div class="row"><label>Colour</label><input type="color" data-bg="pattern.color"></div><div class="row"><label>Strength</label><input type="range" min="0" max=".6" step=".02" data-bg="pattern.alpha"></div><div class="row"><label>Scale</label><input type="range" min=".5" max="2" step=".1" data-bg="pattern.scale"></div>
   </div>
+  <div data-panel="projects"><div class="panel-h">My saved designs</div><div class="upgrid" id="projGrid"></div><p id="projMsg" style="color:var(--muted);font-size:.85rem"></p></div>
  </div>
 </div>
-<div class="ed-stage" id="stage"><div class="cvwrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div>
-<aside class="ed-right props" id="props" aria-label="Properties"></aside>
+<div class="ed-stage" id="stage">
+ <div class="rcorner"></div><canvas id="rulerH" class="ruler"></canvas><canvas id="rulerV" class="ruler"></canvas>
+ <div class="vp" id="vp"><div class="cvpad"><div class="cvwrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div></div>
+</div>
+<aside class="ed-right" id="right" aria-label="Tool options, properties and adjustments">
+ <div id="topts" class="topts" hidden></div>
+ <details class="grp" open data-g="props"><summary>Properties</summary><div class="props" id="props"></div></details>
+ <div id="groups"></div>
+</aside>
+<div class="ed-status" id="status"><span id="stMsg">Ready</span><span id="stDim"></span><span id="stSel"></span><span class="sp"></span><button type="button" id="zOut" aria-label="Zoom out">−</button><input type="range" id="zRange" min="5" max="400" value="50" aria-label="Zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><span id="zPct">50%</span><button type="button" id="zFit">Fit</button><button type="button" id="z100">100%</button></div>
 </div>
 <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Command bar"><div class="box"><input id="cmdQ" type="text" placeholder="Type a command: add heading, resize, download, theme…" autocomplete="off" aria-label="Command"><ul id="cmdList" role="listbox"></ul></div></div>
 <dialog class="dlg" id="pubDlg" aria-labelledby="pubT"><h2 id="pubT" style="font-size:1.2rem">Publish as template</h2>
@@ -71,6 +92,6 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/editor.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/fx.js"></script><script src="js/editor.js"></script><script src="js/tools.js"></script>
 <script src="js/cms.js"></script>
 </body></html>
