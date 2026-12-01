@@ -460,8 +460,8 @@ $$('[data-exp]').forEach(b=>b.onclick=()=>exportAs(b.dataset.exp));
 if($('#safeBtn'))$('#safeBtn').onclick=()=>{safeOn=!safeOn;updSafe();drawOverlay();};
 async function doShare(){
   if(needLogin('share'))return;selectLayer(null);const c=await renderOut(1),b=await blobOf(c,'image/png'),f=new File([b],fname('png'),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:D.name,text:'Made with Chitrakarm'});return;}catch(e){if(e.name==='AbortError')return;}}
-  dl(b,fname('png'));window.open('https://wa.me/?text='+encodeURIComponent('Check out my design, made with Chitrakarm! '+PW.CONFIG.url),'_blank');
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:D.name,text:'Made with Chitrakaram'});return;}catch(e){if(e.name==='AbortError')return;}}
+  dl(b,fname('png'));window.open('https://wa.me/?text='+encodeURIComponent('Check out my design, made with Chitrakaram! '+PW.CONFIG.url),'_blank');
   PW.toast('Image downloaded. Attach it in WhatsApp.');
 }
 $('#shareBtn').onclick=doShare;

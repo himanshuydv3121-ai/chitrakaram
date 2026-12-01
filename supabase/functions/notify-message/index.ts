@@ -19,10 +19,10 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}` },
     body: JSON.stringify({
-      from: Deno.env.get("MAIL_FROM") ?? "Chitrakarm <onboarding@resend.dev>",
+      from: Deno.env.get("MAIL_FROM") ?? "Chitrakaram <onboarding@resend.dev>",
       to: [Deno.env.get("ADMIN_EMAIL")],
       reply_to: m.email,
-      subject: `Chitrakarm ${m.topic}${m.rating ? ` · ${m.rating}★` : ""} from ${String(m.name).slice(0, 60)}`,
+      subject: `Chitrakaram ${m.topic}${m.rating ? ` · ${m.rating}★` : ""} from ${String(m.name).slice(0, 60)}`,
       html: `<p><b>${esc(m.name)}</b> (${esc(m.email)})<br>Topic: ${esc(m.topic)} · Rating: ${m.rating ? esc(m.rating) + "/5" : "none"}</p><p style="white-space:pre-wrap">${esc(m.message)}</p>`,
     }),
   });

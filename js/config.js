@@ -1,4 +1,4 @@
-// Supabase connection for Chitrakarm.
+// Supabase connection for Chitrakaram.
 // The anon key is designed to be public; your data is protected by the row-level security rules in supabase/schema.sql.
 // NEVER put the service_role key in this file or anywhere in the website code.
 window.PW=window.PW||{};

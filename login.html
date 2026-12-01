@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Log in or Sign up | Chitrakarm</title>
-<meta name="description" content="Log in or create a free Chitrakarm account to save your poster designs.">
+<title>Log in or Sign up | Chitrakaram</title>
+<meta name="description" content="Log in or create a free Chitrakaram account to save your poster designs.">
 <link rel="canonical" href="https://chitrakarm.vercel.app/login.html">
 <meta name="theme-color" content="#F26A00">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Log in or Sign up | Chitrakarm"><meta property="og:description" content="Log in or create a free Chitrakarm account to save your poster designs."><meta property="og:url" content="https://chitrakarm.vercel.app/login.html"><meta property="og:image" content="https://chitrakarm.vercel.app/og.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakaram"><meta property="og:title" content="Log in or Sign up | Chitrakaram"><meta property="og:description" content="Log in or create a free Chitrakaram account to save your poster designs."><meta property="og:url" content="https://chitrakarm.vercel.app/login.html"><meta property="og:image" content="https://chitrakarm.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
  var sign=false,P=new URLSearchParams(location.search),next=P.get('next')||'dashboard.html';
  if(!/^[\w\-.?=&%]+$/.test(next))next='dashboard.html';
  if(PW.auth.current())location.replace(next);
- var $=PW.$;function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakarm':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent=''}
+ var $=PW.$;function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakaram':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent=''}
  $('#tLogin').onclick=function(){mode(false)};$('#tSign').onclick=function(){mode(true)};if(P.get('mode')==='signup')mode(true);if(P.get('why'))$('#why').hidden=false;
  $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');b.disabled=true;
   try{if(sign)await PW.auth.signup($('#name').value,$('#email').value,$('#pw').value);else await PW.auth.login($('#email').value,$('#pw').value);location.href=next}

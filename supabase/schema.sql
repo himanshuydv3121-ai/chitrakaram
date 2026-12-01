@@ -1,4 +1,4 @@
--- Chitrakarm database schema for Supabase.
+-- Chitrakaram database schema for Supabase.
 -- Run this once: Supabase dashboard -> SQL Editor -> New query -> paste -> Run.
 
 -- 1. Profiles (one row per user, created automatically on signup)

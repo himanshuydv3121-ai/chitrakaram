@@ -1,4 +1,4 @@
-# Chitrakarm: backend and hosting setup
+# Chitrakaram: backend and hosting setup
 
 You will set up three free services: **Supabase** (database and login), **GitHub** (stores the code) and **Render** (hosts the site). About 20 minutes.
 

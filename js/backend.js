@@ -1,4 +1,4 @@
-// Connects Chitrakarm to Supabase when js/config.js has a URL and key. Otherwise the browser-only versions in app.js stay active.
+// Connects Chitrakaram to Supabase when js/config.js has a URL and key. Otherwise the browser-only versions in app.js stay active.
 (function(){
 const PW=window.PW=window.PW||{},S=PW.SUPABASE||{};
 PW.backend={on:false};

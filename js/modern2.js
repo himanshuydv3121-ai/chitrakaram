@@ -1,4 +1,4 @@
-/* Chitrakarm modern templates, part 2: flyers, social posts, stories, logos, link in bio, cards, flashcards */
+/* Chitrakaram modern templates, part 2: flyers, social posts, stories, logos, link in bio, cards, flashcards */
 (function(){
 const PW=window.PW,MK=PW.MK,ca=MK.ca;
 const BF=['Poppins','Hind'],HF=['Anton','Yatra One'],PALS=[0,1,2,3,4,5,6,7,8,9,10,11];

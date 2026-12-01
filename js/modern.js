@@ -1,4 +1,4 @@
-/* Chitrakarm modern template engine: photo covers, YouTube thumbnails, profile pictures */
+/* Chitrakaram modern template engine: photo covers, YouTube thumbnails, profile pictures */
 (function(){
 const PW=window.PW=window.PW||{};
 const MK=PW.MK={K:{},order:[]};

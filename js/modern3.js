@@ -1,4 +1,4 @@
-/* Chitrakarm modern templates, part 3: anime, sketch, wallpapers, and gallery registration */
+/* Chitrakaram modern templates, part 3: anime, sketch, wallpapers, and gallery registration */
 (function(){
 const PW=window.PW,MK=PW.MK,ca=MK.ca,BF=['Poppins','Hind'];
 const JF='Dela Gothic One';

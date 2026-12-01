@@ -1,6 +1,6 @@
 (function(){
 const PW=window.PW=window.PW||{};
-PW.CONFIG={name:'Chitrakarm',url:'https://chitrakarm.vercel.app',email:'hello@chitrakarm.in',formEndpoint:''};
+PW.CONFIG={name:'Chitrakaram',url:'https://chitrakarm.vercel.app',email:'hello@chitrakarm.in',formEndpoint:''};
 PW.$=(s,r=document)=>r.querySelector(s);
 PW.$$=(s,r=document)=>[...r.querySelectorAll(s)];
 PW.uid=()=>Math.random().toString(36).slice(2,9);
@@ -44,7 +44,7 @@ PW.logoSVG=function(size){size=size||34;const i='pf'+(++_lg);
   const F='M50 97 C26 78 10 52 22 26 C30 9 44 5 50 5 C56 5 70 9 78 26 C90 52 74 78 50 97 Z';
   let bb='';for(let k=0;k<9;k++){const y=90-k*5.6,L=10+k*2.1;bb+=`<path d="M50 ${y} L${50-L} ${y-9}M50 ${y} L${50+L} ${y-9}"/>`;}
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${i}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14B8A6"/><stop offset=".55" stop-color="#0B6E8F"/><stop offset="1" stop-color="#1B2F7A"/></linearGradient><clipPath id="${i}c"><path d="${F}"/></clipPath></defs><g transform="rotate(12 50 50) translate(4 2) scale(.94)"><path d="${F}" fill="url(#${i}a)"/><g clip-path="url(#${i}c)" stroke="#9FF3E6" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round" fill="none">${bb}</g><path d="M50 98 L50 54" stroke="#F5B800" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="36" rx="18" ry="22" fill="#F5B800"/><ellipse cx="50" cy="36" rx="13.5" ry="17.5" fill="#1D4ED8"/><ellipse cx="50" cy="36" rx="8.5" ry="11.5" fill="#14B8A6"/><ellipse cx="50" cy="37" rx="4" ry="6" fill="#0F1B4D"/><circle cx="47.5" cy="32.5" r="1.7" fill="#fff" opacity=".85"/></g></svg>`;};
-const BRAND='<span class="bn">Chitrakarm</span><span class="bd" lang="hi">चित्रकर्म</span>';
+const BRAND='<span class="bn">Chitrakaram</span><span class="bd" lang="hi">चित्रकर्म</span>';
 
 const COLLAB='<span class="xmark" aria-hidden="true">×</span><img class="schoolmark" src="img/mblm-school-logo.webp" width="64" height="40" alt="MBLM School"><span class="byline">A MBLM School<br>product</span>';
 
@@ -92,7 +92,7 @@ PW.mount=function(){
   const hd=PW.$('#site-header');
   if(hd){
     const u=PW.auth.current();
-    hd.outerHTML=`<header class="hdr"><div class="wrap"><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakarm home">${PW.logoSVG(40)}${BRAND}</a>${COLLAB}</div>
+    hd.outerHTML=`<header class="hdr"><div class="wrap"><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakaram home">${PW.logoSVG(40)}${BRAND}</a>${COLLAB}</div>
     <button class="iconbtn burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
     <nav class="nav" id="nav" aria-label="Main">${NAV.map((n,i)=>`<a href="${n[0]}" data-cms="nav.${i+1}" class="${n[0].startsWith(page)&&page?'on':''}">${n[1]}</a>`).join('')}
     ${u?`<div class="pm" id="pm"><button type="button" class="pmb" id="pmBtn" aria-haspopup="true" aria-expanded="false"><span class="av" aria-hidden="true">${(u.name||'?').trim().charAt(0).toUpperCase()}</span><span class="pn">${(u.name||'').split(' ')[0].replace(/[<>&"]/g,'')}</span><span aria-hidden="true">▾</span></button><div class="pmenu" id="pmenu" role="menu"><div class="pmh"><strong>${(u.name||'').replace(/[<>&"]/g,'')}</strong><small>${(u.email||'').replace(/[<>&"]/g,'')}</small></div><a role="menuitem" href="settings.html" class="${page==='settings'?'on':''}">⚙ Settings</a><a role="menuitem" href="dashboard.html" class="${page==='dashboard'?'on':''}">🖼 My designs</a>${u.admin?'<a role="menuitem" href="admin.html">🛡 Admin</a>':''}<hr><a role="menuitem" href="#" id="logoutBtn">⎋ Log out</a></div></div>`:`<a href="login.html" class="${page==='login'?'on':''}">Log in</a>`}
@@ -103,11 +103,11 @@ PW.mount=function(){
     const lo=PW.$('#logoutBtn');if(lo)lo.onclick=e=>{e.preventDefault();Promise.resolve(PW.auth.logout()).then(()=>{location.href='index.html';});};
   }
   const ft=PW.$('#site-footer');
-  if(ft)ft.outerHTML=`<footer class="ftr"><div class="wrap"><div class="cols"><div><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakarm home">${PW.logoSVG(32)}${BRAND}</a>${COLLAB}</div><p style="color:var(--muted);max-width:30em" data-cms="ft.tag">Free poster maker for every festival, celebration and business. Made in India 🇮🇳 for everyone.</p></div>
+  if(ft)ft.outerHTML=`<footer class="ftr"><div class="wrap"><div class="cols"><div><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakaram home">${PW.logoSVG(32)}${BRAND}</a>${COLLAB}</div><p style="color:var(--muted);max-width:30em" data-cms="ft.tag">Free poster maker for every festival, celebration and business. Made in India 🇮🇳 for everyone.</p></div>
   <div><h4 data-cms="ft.h1">Explore</h4><a href="templates.html" data-cms="ft.a1">All templates</a><a href="editor.html" data-cms="ft.a2">Create a poster</a><a href="about.html" data-cms="ft.a3">About</a></div>
   <div><h4 data-cms="ft.h2">Popular</h4><a href="templates.html?cat=Festivals" data-cms="ft.b1">Festival posters</a><a href="templates.html?cat=Celebrations" data-cms="ft.b2">Birthday &amp; wedding</a><a href="templates.html?cat=Business" data-cms="ft.b3">Business posters</a></div>
   <div><h4 data-cms="ft.h3">Help</h4><a href="contact.html" data-cms="ft.c1">Contact &amp; feedback</a><a href="privacy.html" data-cms="ft.c2">Privacy</a><a href="terms.html" data-cms="ft.c3">Terms</a></div></div>
-  <small>© ${new Date().getFullYear()} Chitrakarm. All rights reserved.</small></div></footer>`;
+  <small>© ${new Date().getFullYear()} Chitrakaram. All rights reserved.</small></div></footer>`;
 };
 document.addEventListener('DOMContentLoaded',()=>{PW.mount();if(/[?&]deleted=1/.test(location.search)){PW.toast('Your account and data were deleted. Goodbye, and thank you!',5000);history.replaceState(null,'',location.pathname);}});
 /* ads: visitors only ever see a real ad. The empty box is shown to the owner only. */
