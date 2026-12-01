@@ -70,7 +70,7 @@
   else{var m=by(t[0],t[1],t[2]==='w2');if(m)d.appendChild(PW.thumb(m,open));}
   bn.appendChild(d)});
  var bc=document.getElementById('bentoCount');if(bc)bc.textContent=(Math.floor(all.length/1000)*1000).toLocaleString('en-IN')+'+';
- var tr=document.getElementById('trend');all.filter(function(m){return !PW.isWide(m)}).slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
+ var tr=document.getElementById('trend');PW.filterTemplates({sort:'liked'}).filter(function(m){return !PW.isWide(m)}).slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
  document.getElementById('totalCount').textContent=all.length.toLocaleString('en-IN');
 })});</script>
 </main>

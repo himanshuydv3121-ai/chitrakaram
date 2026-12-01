@@ -21,17 +21,17 @@
 <section class="sec"><div class="wrap">
  <h1 data-cms="templates.1" style="font-size:clamp(1.8rem,4vw,2.6rem)">Poster templates</h1>
  <p data-cms="templates.2" class="sub">Choose a category and language, then tap a template to customise it.</p>
- <div class="filters"><input id="q" type="search" placeholder="Search Diwali, birthday, sale…" aria-label="Search templates"><select id="cat" aria-label="Category"></select><select id="lang" aria-label="Language"></select><span id="cnt" style="color:var(--muted);font-size:.9rem"></span></div>
+ <div class="filters"><input id="q" type="search" placeholder="Search Diwali, birthday, sale…" aria-label="Search templates"><select id="cat" aria-label="Category"></select><select id="lang" aria-label="Language"></select><select id="sort" aria-label="Sort"><option value="">Recommended</option><option value="liked">Most liked</option><option value="member">Made by members</option></select><span id="cnt" style="color:var(--muted);font-size:.9rem"></span></div>
  <div class="tgrid" id="grid"></div>
  <p style="text-align:center;margin-top:24px"><button class="btn sec" id="more">Load more</button></p>
  <div class="ad-slot" data-ad role="complementary" aria-label="Advertisement"></div>
 </div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){PW.onReady(function(){
- var P=new URLSearchParams(location.search),f={cat:P.get('cat')||'',lang:P.get('lang')||'',q:P.get('q')||''},list=[],n=0;
+ var P=new URLSearchParams(location.search),f={cat:P.get('cat')||'',lang:P.get('lang')||'',q:P.get('q')||'',sort:P.get('sort')||''},list=[],n=0;
  var cat=document.getElementById('cat'),lang=document.getElementById('lang'),q=document.getElementById('q');
  cat.innerHTML='<option value="">All categories</option>'+PW.CATEGORIES.map(function(c){return '<option>'+c[0]+'</option>'}).join('');
  lang.innerHTML='<option value="">All languages</option>'+Object.keys(PW.LANGS).map(function(k){return '<option value="'+k+'">'+PW.LANGS[k].label+'</option>'}).join('');
- cat.value=f.cat;lang.value=f.lang;q.value=f.q;
+ cat.value=f.cat;lang.value=f.lang;q.value=f.q;var sort=document.getElementById('sort');sort.value=f.sort;sort.onchange=function(){f.sort=sort.value;render(true)};
  function open(id){location.href='editor.html?t='+encodeURIComponent(id)}
  function render(reset){var g=document.getElementById('grid');if(reset){g.innerHTML='';list=PW.filterTemplates(f);n=0}
   list.slice(n,n+36).forEach(function(m){var c=PW.thumb(m,open);var w=document.createElement('div');w.style.position='relative';w.appendChild(c);PW.adminTools(w,m,function(){render(true)});g.appendChild(w)});n+=36;

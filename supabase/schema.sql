@@ -142,3 +142,52 @@ drop policy if exists "hidden public read" on public.hidden_templates;
 create policy "hidden public read" on public.hidden_templates for select using (true);
 drop policy if exists "hidden admin write" on public.hidden_templates;
 create policy "hidden admin write" on public.hidden_templates for all using (public.is_admin()) with check (public.is_admin());
+
+-- ===== v3: member settings, member templates, likes =====
+alter table public.profiles add column if not exists settings jsonb not null default '{}'::jsonb;
+alter table public.profiles drop constraint if exists profiles_settings_size;
+alter table public.profiles add constraint profiles_settings_size check (pg_column_size(settings) < 20000);
+alter table public.templates add column if not exists author text not null default '' check (char_length(author) <= 80);
+drop policy if exists "templates read published or admin" on public.templates;
+drop policy if exists "templates read published own or admin" on public.templates;
+create policy "templates read published own or admin" on public.templates for select using (published or created_by = auth.uid() or public.is_admin());
+drop policy if exists "templates member insert" on public.templates;
+create policy "templates member insert" on public.templates for insert with check (auth.uid() is not null and created_by = auth.uid());
+drop policy if exists "templates member update own" on public.templates;
+create policy "templates member update own" on public.templates for update using (created_by = auth.uid()) with check (created_by = auth.uid());
+drop policy if exists "templates member delete own" on public.templates;
+create policy "templates member delete own" on public.templates for delete using (created_by = auth.uid());
+create or replace function public.limit_member_templates() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() and (select count(*) from public.templates where created_by = new.created_by) >= 40 then
+    raise exception 'You can keep up to 40 templates. Delete one to add another.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists templates_limit on public.templates;
+create trigger templates_limit before insert on public.templates for each row execute function public.limit_member_templates();
+create table if not exists public.template_likes (
+  template_id text not null check (char_length(template_id) <= 80),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (template_id, user_id)
+);
+alter table public.template_likes enable row level security;
+drop policy if exists "likes read own" on public.template_likes;
+create policy "likes read own" on public.template_likes for select using (user_id = auth.uid());
+drop policy if exists "likes insert own" on public.template_likes;
+create policy "likes insert own" on public.template_likes for insert with check (user_id = auth.uid());
+drop policy if exists "likes delete own" on public.template_likes;
+create policy "likes delete own" on public.template_likes for delete using (user_id = auth.uid());
+create or replace function public.template_like_counts() returns table(template_id text, n bigint) language sql stable security definer set search_path = public as $$
+  select template_id, count(*) from public.template_likes group by template_id;
+$$;
+revoke all on function public.template_like_counts() from public;
+grant execute on function public.template_like_counts() to anon, authenticated;
+create or replace function public.drop_template_likes() returns trigger language plpgsql security definer set search_path = public as $$
+begin delete from public.template_likes where template_id = 'c:' || old.id::text; return old; end $$;
+drop trigger if exists templates_drop_likes on public.templates;
+create trigger templates_drop_likes after delete on public.templates for each row execute function public.drop_template_likes();
+-- Account deletion runs in the Edge Function supabase/functions/delete-account (service key stays on the server).
+revoke execute on function public.drop_template_likes() from public, anon, authenticated;
+revoke execute on function public.limit_member_templates() from public, anon, authenticated;

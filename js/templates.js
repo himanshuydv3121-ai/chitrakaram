@@ -120,7 +120,9 @@ O.forEach((o,oi)=>{for(const lang in o[3])for(let l=0;l<4;l++)for(let p=0;p<9;p+
 PW.TEMPLATES=meta;PW.BUILTIN=meta.slice();PW.CUSTOM={};PW.hiddenSet=new Set();
 PW.filterTemplates=function(f){
   f=f||{};const q=(f.q||'').toLowerCase().trim();
-  return meta.filter(m=>(!f.cat||m.cat===f.cat)&&(!f.lang||m.lang===f.lang)&&(!q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||m.occ.includes(q)||(m.tags&&m.tags.toLowerCase().includes(q))));
+  const r=meta.filter(m=>(!f.cat||m.cat===f.cat)&&(!f.lang||m.lang===f.lang)&&(f.sort!=='member'||m.custom)&&(!q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||m.occ.includes(q)||(m.tags&&m.tags.toLowerCase().includes(q))));
+  if(f.sort==='liked'){const n=PW.likes.n;r.sort((a,b)=>(n[b.id]||0)-(n[a.id]||0));}
+  return r;
 };
 
 function hsize(t,lay){const n=[...t].length;let s=n<=8?175:n<=14?150:n<=22?122:n<=32?98:80;if(lay===3)s=Math.min(s,n<=12?125:n<=22?100:84);return s;}
@@ -169,15 +171,30 @@ PW.buildTemplate=function(id){
 PW.reloadCustom=async function(){
   if(!(PW.backend&&PW.backend.on))return;
   const sb=PW.backend.client;
-  const[t,h]=await Promise.all([sb.from('templates').select('id,name,category,lang,design,published,created_at').order('created_at',{ascending:false}).limit(500),sb.from('hidden_templates').select('id')]);
+  const[t,h]=await Promise.all([sb.from('templates').select('id,name,category,lang,design,published,created_at,created_by,author').order('created_at',{ascending:false}).limit(500),sb.from('hidden_templates').select('id')]);
   if(t.error&&h.error)return;
   PW.hiddenSet=new Set((h.data||[]).map(x=>x.id));PW.CUSTOM={};const custom=[];
-  (t.data||[]).forEach(r=>{if(!PW.LANGS[r.lang])return;PW.CUSTOM['c:'+r.id]=r;custom.push({id:'c:'+r.id,occ:'custom',name:r.name,cat:r.category,lang:r.lang,pal:0,lay:0,w:(r.design&&r.design.w)||1080,h:(r.design&&r.design.h)||1350,custom:true,published:r.published,dbid:r.id});});
+  (t.data||[]).forEach(r=>{if(!PW.LANGS[r.lang])return;PW.CUSTOM['c:'+r.id]=r;custom.push({id:'c:'+r.id,occ:'custom',name:r.name,cat:r.category,lang:r.lang,pal:0,lay:0,w:(r.design&&r.design.w)||1080,h:(r.design&&r.design.h)||1350,custom:true,published:r.published,dbid:r.id,author:r.author||'',by:r.created_by});});
   meta.length=0;custom.filter(c=>c.published).forEach(c=>meta.push(c));PW.BUILTIN.forEach(m=>{if(!PW.hiddenSet.has(m.id))meta.push(m);});
   PW.myCustom=custom;
 };
 PW.myCustom=[];
-PW.customReady=PW.reloadCustom().catch(()=>{});
+PW.likes={n:{},mine:new Set()};
+PW.loadLikes=async function(){
+  if(!(PW.backend&&PW.backend.on))return;const sb=PW.backend.client;
+  try{await sb.auth.getSession();}catch(e){}
+  const[c,m]=await Promise.all([sb.rpc('template_like_counts'),PW.auth.current()?sb.from('template_likes').select('template_id'):Promise.resolve({data:[]})]);
+  PW.likes.n={};(c.data||[]).forEach(r=>{PW.likes.n[r.template_id]=Number(r.n);});PW.likes.mine=new Set((m.data||[]).map(r=>r.template_id));
+};
+PW.toggleLike=async function(id){
+  const u=PW.auth.current();if(!(PW.backend&&PW.backend.on)||!u){PW.toast('Log in to like templates.');return;}
+  const L=PW.likes,on=!L.mine.has(id),sb=PW.backend.client;
+  const paint=()=>PW.$$('.lk').forEach(b=>{if(b.dataset.id!==id)return;const m=L.mine.has(id),n=L.n[id]||0;b.classList.toggle('on',m);b.setAttribute('aria-pressed',m);b.firstChild.textContent=m?'♥':'♡';b.lastChild.textContent=n?String(n):'';});
+  if(on){L.mine.add(id);L.n[id]=(L.n[id]||0)+1;}else{L.mine.delete(id);L.n[id]=Math.max(0,(L.n[id]||1)-1);}paint();
+  const r=on?await sb.from('template_likes').insert({template_id:id}):await sb.from('template_likes').delete().eq('template_id',id);
+  if(r.error&&!(on&&/duplicate/i.test(r.error.message))){if(on){L.mine.delete(id);L.n[id]=Math.max(0,(L.n[id]||1)-1);}else{L.mine.add(id);L.n[id]=(L.n[id]||0)+1;}paint();PW.toast('Could not save your like. Try again.');}
+};
+PW.customReady=Promise.all([PW.reloadCustom().catch(()=>{}),PW.loadLikes().catch(()=>{})]);
 PW.onReady=fn=>Promise.all([PW.customReady,new Promise(r=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',r):r())]).then(fn);
 PW.isAdmin=()=>{const u=PW.auth&&PW.auth.current();return !!(u&&u.admin&&PW.backend&&PW.backend.on);};
 // small owner controls on a template card: edit / hide / delete
@@ -211,7 +228,11 @@ PW.thumb=function(m,onPick){
   const cw=w>h?400:270;c.width=cw;c.height=Math.round(cw*h/w);b.style.aspectRatio=w+'/'+h;if(w/h>1.2)b.style.gridColumn='span 2';
   b.appendChild(c);
   const n=document.createElement('span');n.className='nm';n.textContent=m.name+(m.lang==='hi'&&mod?' · हिन्दी':mod?'':' · '+PW.LANGS[m.lang].label);b.appendChild(n);
+  if(m.author)n.textContent+=' · by '+m.author;
   b.onclick=()=>onPick(m.id);
+  if(PW.backend&&PW.backend.on){const k=document.createElement('span'),mine=PW.likes.mine.has(m.id),c=PW.likes.n[m.id]||0;k.className='lk'+(mine?' on':'');k.dataset.id=m.id;k.setAttribute('role','button');k.tabIndex=0;k.setAttribute('aria-pressed',mine);k.setAttribute('aria-label','Like '+m.name);
+    k.innerHTML='<i>'+(mine?'♥':'♡')+'</i><b>'+(c||'')+'</b>';
+    const go=e=>{e.stopPropagation();e.preventDefault();PW.toggleLike(m.id);};k.onclick=go;k.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go(e);};b.appendChild(k);}
   if(io)io.observe(b);else q.push(b),pump();
   return b;
 };

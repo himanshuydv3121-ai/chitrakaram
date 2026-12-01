@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings | Chitrakarm</title>
+<meta name="description" content="Personalise Chitrakarm, manage shortcuts, your templates and your account.">
+<link rel="canonical" href="https://chitrakarm.vercel.app/settings.html">
+<meta name="theme-color" content="#F26A00">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakarm"><meta property="og:title" content="Settings | Chitrakarm"><meta property="og:description" content="Personalise Chitrakarm, manage shortcuts, your templates and your account."><meta property="og:url" content="https://chitrakarm.vercel.app/settings.html"><meta property="og:image" content="https://chitrakarm.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="settings" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap st">
+ <div class="st-h"><div><h1 style="font-size:1.8rem">Settings</h1><p class="sub" style="margin:0">Make Chitrakarm look and work the way you like. Saved to your account, so it follows you to any device.</p></div><button class="btn sec" id="stLogout" type="button">Log out</button></div>
+ <nav class="st-nav" aria-label="Settings sections"><a href="#profile">Profile</a><a href="#look">Look &amp; feel</a><a href="#editor">Editor</a><a href="#keys">Shortcuts</a><a href="#mine">My templates</a><a href="#account">Account</a></nav>
+
+ <div class="card st-c" id="profile"><h2>Profile</h2>
+  <div class="fld"><label for="pName">Display name</label><div class="st-row"><input id="pName" maxlength="60" autocomplete="name"><button class="btn pri sm" id="pSave" type="button">Save name</button></div></div>
+  <div class="fld"><label>Email</label><input id="pMail" readonly></div>
+ </div>
+
+ <div class="card st-c" id="look"><h2>Look &amp; feel</h2>
+  <h3>Theme</h3><div class="st-themes" id="stThemes"></div>
+  <h3>Accent colour</h3><div class="st-acc" id="stAcc"></div>
+  <h3>Text size</h3><div class="seg" id="stText"><button type="button" data-v="sm">Small</button><button type="button" data-v="md">Normal</button><button type="button" data-v="lg">Large</button><button type="button" data-v="xl">Extra large</button></div>
+  <h3>Comfort</h3>
+  <label class="st-tg"><input type="checkbox" id="stMotion"><span>Reduce motion<small>Turns off animations and smooth scrolling.</small></span></label>
+  <label class="st-tg"><input type="checkbox" id="stCompact"><span>Compact layout<small>Tighter spacing so more fits on screen.</small></span></label>
+ </div>
+
+ <div class="card st-c" id="editor"><h2>Editor defaults</h2>
+  <div class="st-grid"><div class="fld"><label for="edSize">New posters start at</label><select id="edSize"></select></div>
+  <div class="fld"><label for="edQ">Download quality</label><select id="edQ"><option value="1">Standard</option><option value="2">High (2×)</option><option value="3">Print (3×)</option></select></div></div>
+  <label class="st-tg"><input type="checkbox" id="edRulers"><span>Show rulers<small>Rulers along the top and left of the canvas.</small></span></label>
+  <label class="st-tg"><input type="checkbox" id="edGrid"><span>Show grid<small>A faint grid to help line things up.</small></span></label>
+ </div>
+
+ <div class="card st-c" id="keys"><h2>Keyboard shortcuts</h2>
+  <h3>Tool keys <small>(click a box and press a letter to change it)</small></h3>
+  <div class="st-keys" id="stKeys"></div><div style="margin-top:10px"><button class="btn sec sm" id="keyReset" type="button">Reset tool keys</button></div>
+  <h3>Everything else</h3>
+  <table class="st-tbl"><tbody>
+   <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / redo</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save design</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Command bar: search any action</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>D</kbd></td><td>Duplicate layer</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>G</kbd> / <kbd>Shift</kbd> <kbd>G</kbd></td><td>Group / ungroup layers</td></tr>
+   <tr><td><kbd>Delete</kbd></td><td>Delete layer (or clear the selected area)</td></tr>
+   <tr><td><kbd>Arrow keys</kbd></td><td>Nudge layer (hold <kbd>Shift</kbd> for bigger steps)</td></tr>
+   <tr><td><kbd>Shift</kbd>-click</td><td>Select several layers</td></tr>
+   <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Smaller / bigger brush</td></tr>
+   <tr><td><kbd>Space</kbd> + drag</td><td>Pan the canvas</td></tr>
+   <tr><td><kbd>Ctrl</kbd> + scroll</td><td>Zoom in and out</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>-</kbd></td><td>Zoom in / out</td></tr>
+   <tr><td><kbd>Ctrl</kbd> <kbd>0</kbd> / <kbd>1</kbd></td><td>Fit to screen / actual size</td></tr>
+   <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Apply / cancel a crop, or deselect</td></tr>
+   <tr><td><kbd>Alt</kbd>-click</td><td>Set the Clone source</td></tr>
+  </tbody></table>
+ </div>
+
+ <div class="card st-c" id="mine"><h2>My templates</h2>
+  <p class="sub" style="margin-top:0">Templates you published from the editor (Publish as template). Everyone can open and like them.</p>
+  <div class="st-list" id="stMine"></div><p id="stMineEmpty" class="hint" hidden>You have not published a template yet. Design a poster in the editor and press <b>Publish as template</b>.</p>
+  <a class="btn pri sm" href="editor.html" style="margin-top:10px">Open editor</a>
+ </div>
+
+ <div class="card st-c st-danger" id="account"><h2>Account</h2>
+  <div class="st-act"><div><strong>Log out</strong><small>Sign out on this device.</small></div><button class="btn sec" id="acLogout" type="button">Log out</button></div>
+  <div class="st-act"><div><strong>Reset account</strong><small>Deletes all your saved designs and published templates, removes your likes and restores default settings. You stay logged in.</small></div><button class="btn sec danger" id="acReset" type="button">Reset account…</button></div>
+  <div class="st-act"><div><strong>Delete account</strong><small>Permanently deletes your login, designs, templates and likes. This cannot be undone.</small></div><button class="btn sec danger" id="acDelete" type="button">Delete account…</button></div>
+ </div>
+</div></section>
+
+<dialog class="dlg" id="dlgConfirm" aria-labelledby="dcT"><h2 id="dcT" style="font-size:1.2rem"></h2><p id="dcP" style="color:var(--muted);margin-top:0"></p>
+ <div class="fld"><label for="dcIn" id="dcL"></label><input id="dcIn" autocomplete="off"></div><p class="err" id="dcErr" role="alert"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" id="dcNo" type="button">Cancel</button><button class="btn pri danger" id="dcGo" type="button" disabled>Confirm</button></div></dialog>
+
+<script>document.addEventListener('DOMContentLoaded',function(){PW.onReady(async function(){
+ var $=PW.$,u=PW.auth.current();if(!u){location.replace('login.html?next=settings.html');return}
+ var sb=PW.backend&&PW.backend.on?PW.backend.client:null;
+ await PW.syncPrefs();
+ var SIZES=[['Instagram post 1080×1350','1080x1350'],['Square 1080×1080','1080x1080'],['Story / WhatsApp status 1080×1920','1080x1920'],['Landscape banner 1920×1080','1920x1080'],['A4 print 1240×1754','1240x1754'],['A3 print 1754×2480','1754x2480'],['YouTube thumbnail 1280×720','1280x720'],['Business card 1050×600','1050x600'],['Flashcard 1200×800','1200x800'],['Facebook cover 1640×624','1640x624'],['Wallpaper 1080×2340','1080x2340']];
+ var TOOLS=[['move','Move'],['crop','Crop'],['select','Select'],['brush','Brush'],['eraser','Eraser'],['text','Text'],['shape','Shapes'],['retouch','Retouch']],DK={move:'v',crop:'c',select:'m',brush:'b',eraser:'e',text:'t',shape:'u',retouch:'r'};
+ /* profile */
+ $('#pName').value=u.name||'';$('#pMail').value=u.email||'';
+ $('#pSave').onclick=async function(){var n=$('#pName').value.trim();if(n.length<2)return PW.toast('Please enter your name.');
+  if(sb){var r=await sb.from('profiles').update({name:n}).eq('id',u.id);if(r.error)return PW.toast('Could not save: '+r.error.message);}
+  try{var c=JSON.parse(localStorage.getItem('pw_cur'));c.name=n;localStorage.setItem('pw_cur',JSON.stringify(c));}catch(e){}PW.toast('Name saved ✓');setTimeout(function(){location.reload()},500)};
+ /* look & feel */
+ function sync(){var p=PW.prefs(),th=document.documentElement.dataset.theme;
+  PW.$$('#stThemes button').forEach(function(b){b.classList.toggle('on',b.dataset.t===th)});
+  PW.$$('#stAcc button').forEach(function(b){b.classList.toggle('on',b.dataset.c===(p.accent||''))});
+  PW.$$('#stText button').forEach(function(b){b.classList.toggle('on',b.dataset.v===p.text)});
+  $('#stMotion').checked=!!p.motion;$('#stCompact').checked=!!p.compact;
+  $('#edSize').value=p.size;$('#edQ').value=p.quality;$('#edRulers').checked=p.rulers!==false;$('#edGrid').checked=!!p.grid;
+  PW.$$('.tsw').forEach(function(b){var on=b.dataset.t===th;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+ $('#stThemes').innerHTML=PW.THEMES.map(function(t){return '<button type="button" data-t="'+t[0]+'" class="stt stt-'+t[0]+'" aria-label="'+t[1]+' theme"><span class="pv"><i></i><i></i><i></i></span><b>'+t[1]+'</b></button>'}).join('');
+ $('#stThemes').onclick=function(e){var b=e.target.closest('[data-t]');if(b){PW.setTheme(b.dataset.t);sync()}};
+ $('#stAcc').innerHTML=PW.ACCENTS.map(function(a){return '<button type="button" data-c="'+a[0]+'" title="'+a[1]+'" aria-label="'+a[1]+'" style="'+(a[0]?'background:'+a[0]:'')+'" class="'+(a[0]?'':'def')+'">'+(a[0]?'':'A')+'</button>'}).join('');
+ $('#stAcc').onclick=function(e){var b=e.target.closest('[data-c]');if(b){PW.setPref('accent',b.dataset.c);sync()}};
+ $('#stText').onclick=function(e){var b=e.target.closest('[data-v]');if(b){PW.setPref('text',b.dataset.v);sync()}};
+ $('#stMotion').onchange=function(e){PW.setPref('motion',e.target.checked)};$('#stCompact').onchange=function(e){PW.setPref('compact',e.target.checked)};
+ /* editor */
+ $('#edSize').innerHTML=SIZES.map(function(s){return '<option value="'+s[1]+'">'+s[0]+'</option>'}).join('');
+ $('#edSize').onchange=function(e){PW.setPref('size',e.target.value)};$('#edQ').onchange=function(e){PW.setPref('quality',e.target.value)};
+ $('#edRulers').onchange=function(e){PW.setPref('rulers',e.target.checked)};$('#edGrid').onchange=function(e){PW.setPref('grid',e.target.checked)};
+ /* shortcuts */
+ function keys(){var k=PW.prefs().keys||{};$('#stKeys').innerHTML=TOOLS.map(function(t){return '<label><span>'+t[1]+'</span><input data-t="'+t[0]+'" maxlength="1" value="'+(k[t[0]]||DK[t[0]]).toUpperCase()+'" aria-label="Key for '+t[1]+'"></label>'}).join('')}
+ $('#stKeys').addEventListener('keydown',function(e){var i=e.target;if(i.tagName!=='INPUT')return;if(e.key.length===1&&/[a-z0-9]/i.test(e.key)){e.preventDefault();var c=e.key.toLowerCase(),k=Object.assign({},PW.prefs().keys),clash=Object.keys(DK).find(function(t){return t!==i.dataset.t&&(k[t]||DK[t])===c});
+   if(clash)return PW.toast('"'+c.toUpperCase()+'" is already used by '+clash+'.');k[i.dataset.t]=c;i.value=c.toUpperCase();PW.setPref('keys',k);PW.toast('Saved ✓',1200)}else if(e.key!=='Tab')e.preventDefault()});
+ $('#keyReset').onclick=function(){PW.setPref('keys',{});keys();PW.toast('Tool keys reset')};
+ /* my templates */
+ function mine(){var l=$('#stMine');l.innerHTML='';var rows=(PW.myCustom||[]).filter(function(m){return m.by===u.id});$('#stMineEmpty').hidden=rows.length>0;
+  rows.forEach(function(m){var r=document.createElement('div');r.className='st-item';var t=PW.thumb(m,function(){location.href='editor.html?tpl='+encodeURIComponent(m.dbid)});t.style.width='74px';t.style.gridColumn='auto';
+   var b=document.createElement('div');b.className='b';var n=document.createElement('strong');n.textContent=m.name;var s=document.createElement('small');s.textContent=(m.published?'Public':'Hidden')+' · ♥ '+(PW.likes.n[m.id]||0)+' like'+((PW.likes.n[m.id]||0)===1?'':'s');
+   var a=document.createElement('div');a.className='acts';
+   var e=document.createElement('a');e.className='btn pri sm';e.textContent='Edit';e.href='editor.html?tpl='+encodeURIComponent(m.dbid);
+   var p=document.createElement('button');p.className='btn sec sm';p.type='button';p.textContent=m.published?'Hide':'Publish';p.onclick=async function(){var x=await sb.from('templates').update({published:!m.published}).eq('id',m.dbid);if(x.error)return PW.toast(x.error.message);await PW.reloadCustom();mine()};
+   var d=document.createElement('button');d.className='btn sec sm danger';d.type='button';d.textContent='Delete';d.onclick=async function(){if(!confirm('Delete "'+m.name+'" for everyone?'))return;var x=await sb.from('templates').delete().eq('id',m.dbid);if(x.error)return PW.toast(x.error.message);await PW.reloadCustom();mine()};
+   a.append(e,p,d);b.append(n,s,a);r.append(t,b);l.appendChild(r)})}
+ /* account */
+ var dlg=$('#dlgConfirm'),act=null;
+ function ask(o){act=o;$('#dcT').textContent=o.title;$('#dcP').textContent=o.text;$('#dcL').textContent='Type '+o.word+' to confirm';$('#dcIn').value='';$('#dcErr').textContent='';$('#dcGo').disabled=true;$('#dcGo').textContent=o.btn;dlg.showModal();$('#dcIn').focus()}
+ $('#dcIn').oninput=function(e){$('#dcGo').disabled=e.target.value.trim()!==act.word};$('#dcNo').onclick=function(){dlg.close()};
+ $('#dcGo').onclick=async function(){$('#dcGo').disabled=true;$('#dcErr').textContent='';try{await act.run();}catch(x){$('#dcErr').textContent=x.message||'Something went wrong.';$('#dcGo').disabled=false}};
+ function wipeLocal(keepLogin){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('pw_')===0&&!(keepLogin&&(k==='pw_cur'||k.indexOf('sb-')===0)))localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}}
+ function out(){Promise.resolve(PW.auth.logout()).then(function(){location.href='index.html'})}
+ $('#stLogout').onclick=out;$('#acLogout').onclick=out;
+ $('#acReset').onclick=function(){ask({title:'Reset your account?',text:'This deletes every saved design and every template you published, removes your likes and restores the default look and shortcuts. You will stay logged in.',word:'RESET',btn:'Reset everything',run:async function(){
+   if(!sb)throw new Error('Not connected.');
+   var a=await sb.from('designs').delete().eq('owner',u.id);if(a.error)throw a.error;
+   var b=await sb.from('templates').delete().eq('created_by',u.id);if(b.error)throw b.error;
+   var c=await sb.from('template_likes').delete().eq('user_id',u.id);if(c.error)throw c.error;
+   var d=await sb.from('profiles').update({settings:{}}).eq('id',u.id);if(d.error)throw d.error;
+   wipeLocal(true);PW.applyPrefs();document.documentElement.dataset.theme='light';PW.setTheme(matchMedia('(prefers-color-scheme: dark)').matches?'gold':'light');
+   dlg.close();PW.toast('Account reset ✓');setTimeout(function(){location.reload()},900)}})};
+ $('#acDelete').onclick=function(){ask({title:'Delete your account for good?',text:'Your login, saved designs, published templates and likes will be permanently deleted. This cannot be undone.',word:'DELETE',btn:'Delete forever',run:async function(){
+   if(!sb)throw new Error('Not connected.');
+   var r=await sb.functions.invoke('delete-account',{body:{confirm:'DELETE'}});
+   if(r.error){var m=r.error.message;try{var j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
+   try{await sb.auth.signOut({scope:'local'})}catch(e){}wipeLocal(false);location.href='index.html?deleted=1'}})};
+ sync();keys();mine();
+ })});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<meta name="robots" content="noindex">
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script>
+<script src="js/cms.js"></script>
+</body></html>

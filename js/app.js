@@ -13,8 +13,30 @@ const TC={light:'#F26A00',gold:'#0b0906',neon:'#07070d'};
 let saved=ls.get('pw_theme',null);if(saved==='dark'||saved==='midnight')saved='gold';if(saved==='aurora')saved='neon';
 if(!PW.THEMES.some(t=>t[0]===saved))saved=matchMedia('(prefers-color-scheme: dark)').matches?'gold':'light';
 document.documentElement.dataset.theme=saved;
-PW.setTheme=function(t){if(!PW.THEMES.some(x=>x[0]===t))return;document.documentElement.dataset.theme=t;ls.set('pw_theme',t);PW.$$('.tsw').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[t];};
+PW.setTheme=function(t){if(!PW.THEMES.some(x=>x[0]===t))return;const ch=document.documentElement.dataset.theme!==t;document.documentElement.dataset.theme=t;ls.set('pw_theme',t);if(ch&&PW.cloudSave)PW.cloudSave();PW.$$('.tsw').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[t];};
 PW.toggleTheme=function(){const k=PW.THEMES.map(t=>t[0]),n=k[(k.indexOf(document.documentElement.dataset.theme)+1)%k.length];PW.setTheme(n);};
+
+/* personal preferences (saved on this device and, for members, in their account) */
+PW.PREF_DEFAULT={accent:'',text:'md',motion:false,compact:false,size:'1080x1350',quality:'2',rulers:true,grid:false,keys:{}};
+PW.ACCENTS=[['','Theme default'],['#F26A00','Saffron'],['#FFB300','Gold'],['#FF2D95','Pink'],['#7A5CFF','Violet'],['#2D8CFF','Blue'],['#14B8A6','Teal'],['#22C55E','Green'],['#EF4444','Red']];
+PW.prefs=function(){let o={};try{o=JSON.parse(ls.get('pw_prefs','{}'))||{};}catch(e){}if(o.motion===undefined&&matchMedia('(prefers-reduced-motion: reduce)').matches)o.motion=true;return Object.assign({},PW.PREF_DEFAULT,o,{keys:Object.assign({},o.keys)});};
+function hsl(h){h=h.replace('#','');const n=parseInt(h,16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;}return[H,S,l,r,g,b];}
+PW.applyPrefs=function(p){
+  p=p||PW.prefs();const R=document.documentElement,st=R.style;
+  ['--brand','--brand2','--grad','--glow','--edge','--onbrand'].forEach(k=>st.removeProperty(k));
+  if(p.accent&&/^#[0-9a-f]{6}$/i.test(p.accent)){const[H,S,L,r,g,b]=hsl(p.accent),c2='hsl('+((H+28)%360).toFixed(0)+' '+(S*100).toFixed(0)+'% '+Math.min(66,L*100+10).toFixed(0)+'%)',lum=.2126*r+.7152*g+.0722*b;
+    st.setProperty('--brand',p.accent);st.setProperty('--brand2',c2);st.setProperty('--grad','linear-gradient(135deg,'+c2+','+p.accent+')');
+    st.setProperty('--glow','rgba('+(r*255|0)+','+(g*255|0)+','+(b*255|0)+',.38)');st.setProperty('--edge','rgba('+(r*255|0)+','+(g*255|0)+','+(b*255|0)+',.5)');st.setProperty('--onbrand',lum>.5?'#2B1200':'#ffffff');}
+  st.fontSize={sm:'90%',md:'',lg:'112%',xl:'125%'}[p.text]||'';
+  if(p.motion)R.dataset.motion='reduce';else delete R.dataset.motion;
+  if(p.compact)R.dataset.compact='1';else delete R.dataset.compact;
+};
+let cloudT=null,cloudBusy=false;
+PW.cloudSave=function(){const u=PW.auth&&PW.auth.current();if(!u||!(PW.backend&&PW.backend.on)||cloudBusy)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await PW.backend.client.from('profiles').update({settings:Object.assign({},PW.prefs(),{theme:document.documentElement.dataset.theme})}).eq('id',u.id);}catch(e){}},900);};
+PW.setPref=function(k,v){const p=PW.prefs();if(typeof k==='object')Object.assign(p,k);else p[k]=v;ls.set('pw_prefs',JSON.stringify(p));PW.applyPrefs(p);PW.cloudSave();return p;};
+PW.syncPrefs=async function(){const u=PW.auth&&PW.auth.current();if(!u||!(PW.backend&&PW.backend.on)||sessionStorage.getItem('pw_synced')===u.id)return;
+  try{const r=await PW.backend.client.from('profiles').select('settings').eq('id',u.id).maybeSingle();sessionStorage.setItem('pw_synced',u.id);const c=r.data&&r.data.settings;if(c&&Object.keys(c).length){cloudBusy=true;const th=c.theme;delete c.theme;ls.set('pw_prefs',JSON.stringify(c));PW.applyPrefs();if(th&&th!==document.documentElement.dataset.theme)PW.setTheme(th);cloudBusy=false;PW.onPrefs&&PW.onPrefs();}else PW.cloudSave();}catch(e){cloudBusy=false;}};
+PW.applyPrefs();
 
 /* logo: peacock feather (mor pankh) */
 let _lg=0;
@@ -73,10 +95,11 @@ PW.mount=function(){
     hd.outerHTML=`<header class="hdr"><div class="wrap"><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakarm home">${PW.logoSVG(40)}${BRAND}</a>${COLLAB}</div>
     <button class="iconbtn burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
     <nav class="nav" id="nav" aria-label="Main">${NAV.map((n,i)=>`<a href="${n[0]}" data-cms="nav.${i+1}" class="${n[0].startsWith(page)&&page?'on':''}">${n[1]}</a>`).join('')}
-    ${u?`${u.admin?'<a href="admin.html">Admin</a>':''}<a href="dashboard.html" class="${page==='dashboard'?'on':''}">My designs</a><a href="#" id="logoutBtn">Log out</a>`:`<a href="login.html" class="${page==='login'?'on':''}">Log in</a>`}
+    ${u?`<div class="pm" id="pm"><button type="button" class="pmb" id="pmBtn" aria-haspopup="true" aria-expanded="false"><span class="av" aria-hidden="true">${(u.name||'?').trim().charAt(0).toUpperCase()}</span><span class="pn">${(u.name||'').split(' ')[0].replace(/[<>&"]/g,'')}</span><span aria-hidden="true">▾</span></button><div class="pmenu" id="pmenu" role="menu"><div class="pmh"><strong>${(u.name||'').replace(/[<>&"]/g,'')}</strong><small>${(u.email||'').replace(/[<>&"]/g,'')}</small></div><a role="menuitem" href="settings.html" class="${page==='settings'?'on':''}">⚙ Settings</a><a role="menuitem" href="dashboard.html" class="${page==='dashboard'?'on':''}">🖼 My designs</a>${u.admin?'<a role="menuitem" href="admin.html">🛡 Admin</a>':''}<hr><a role="menuitem" href="#" id="logoutBtn">⎋ Log out</a></div></div>`:`<a href="login.html" class="${page==='login'?'on':''}">Log in</a>`}
     <div class="themes" role="group" aria-label="Colour theme">${PW.THEMES.map(t=>`<button type="button" class="tsw${t[0]===document.documentElement.dataset.theme?' on':''}" data-t="${t[0]}" data-tip="${t[1]}" aria-label="${t[1]} theme" aria-pressed="${t[0]===document.documentElement.dataset.theme}"></button>`).join('')}</div></nav></div></header>`;
     PW.$$('.tsw').forEach(b=>b.onclick=()=>PW.setTheme(b.dataset.t));PW.setTheme(document.documentElement.dataset.theme);
     PW.$('#burger').onclick=e=>{const n=PW.$('#nav');const o=n.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);};
+    const pb=PW.$('#pmBtn');if(pb){pb.onclick=e=>{e.stopPropagation();const o=PW.$('#pm').classList.toggle('open');pb.setAttribute('aria-expanded',o);};document.addEventListener('click',e=>{if(!e.target.closest('#pm'))PW.$('#pm').classList.remove('open');});PW.syncPrefs();}
     const lo=PW.$('#logoutBtn');if(lo)lo.onclick=e=>{e.preventDefault();Promise.resolve(PW.auth.logout()).then(()=>{location.href='index.html';});};
   }
   const ft=PW.$('#site-footer');
@@ -86,7 +109,7 @@ PW.mount=function(){
   <div><h4 data-cms="ft.h3">Help</h4><a href="contact.html" data-cms="ft.c1">Contact &amp; feedback</a><a href="privacy.html" data-cms="ft.c2">Privacy</a><a href="terms.html" data-cms="ft.c3">Terms</a></div></div>
   <small>© ${new Date().getFullYear()} Chitrakarm. All rights reserved.</small></div></footer>`;
 };
-document.addEventListener('DOMContentLoaded',()=>PW.mount());
+document.addEventListener('DOMContentLoaded',()=>{PW.mount();if(/[?&]deleted=1/.test(location.search)){PW.toast('Your account and data were deleted. Goodbye, and thank you!',5000);history.replaceState(null,'',location.pathname);}});
 /* ads: visitors only ever see a real ad. The empty box is shown to the owner only. */
 PW.initAds=function(){
   const slots=[...document.querySelectorAll('[data-ad]')];if(!slots.length)return;
