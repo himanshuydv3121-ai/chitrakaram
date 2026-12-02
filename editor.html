@@ -25,19 +25,19 @@
  <input type="text" id="dname" placeholder="Poster name" aria-label="Poster name">
  <select id="sizeSel" aria-label="Poster size"></select><button class="minibtn" id="safeBtn" type="button" hidden title="Show the area YouTube may cover">Safe zone</button>
  <button class="btn sec sm" id="undo" aria-label="Undo" title="Undo (Ctrl Z)">↶</button><button class="btn sec sm" id="redo" aria-label="Redo" title="Redo (Ctrl Y)">↷</button>
+ <span class="svst" id="svst" aria-live="polite" title="Your work is kept in this browser automatically">Not saved yet</span>
  <span class="sp"></span>
- <button class="btn sec sm" id="pubBtn" hidden>Publish as template</button><button class="btn sec sm" id="saveBtn">Save</button><button class="btn sec sm" id="shareBtn">Share</button>
- <div class="menu" id="expMenu"><button class="btn pri sm" id="expBtn">Export ▾</button>
-  <div class="pop"><label style="font-size:.78rem;font-weight:600;color:var(--muted)">Quality</label><select id="expScale" aria-label="Export quality" style="margin:4px 0 8px"><option value="1">Standard</option><option value="2" selected>High (2×)</option><option value="3">Print (3×)</option></select>
-  <button class="minibtn" data-exp="png">PNG image</button><button class="minibtn" data-exp="jpg">JPG image</button><button class="minibtn" data-exp="webp">WebP image</button><button class="minibtn" data-exp="pdf">PDF</button><button class="minibtn" id="ytExp" data-exp="yt" hidden>YouTube JPG (under 2 MB)</button></div></div>
+ <button class="btn sec sm" id="pubBtn" hidden title="Publish this design as a public template">Publish</button><button class="btn sec sm" id="saveBtn" title="Save to My designs (Ctrl S)">Save</button><button class="btn sec sm" id="shareBtn">Share</button>
+ <button class="btn sec sm" id="expBtn" title="Export options (Ctrl Shift E)">Export…</button><button class="btn pri sm" id="dlBtn" title="Download as PNG">Download</button>
 </div>
 <div class="ed-tools" id="tools" role="toolbar" aria-label="Tools"></div>
 <div class="ed-lcol">
- <div class="ed-tabs" role="tablist"><button data-tab="uploads">Uploads</button><button data-tab="templates" class="on">Templates</button><button data-tab="elements">Elements</button><button data-tab="text">Text</button><button data-tab="photos">Photos</button><button data-tab="bg">Backgrounds</button><button data-tab="projects">Projects</button><button data-tab="edit">Edit</button></div>
+ <div class="ed-tabs" role="tablist"><button data-tab="uploads">Uploads</button><button data-tab="templates" class="on">Templates</button><button data-tab="text">Text</button><button data-tab="elements">Elements</button><button data-tab="shapes">Shapes</button><button data-tab="stickers">Stickers</button><button data-tab="frames">Frames</button><button data-tab="bg">Backgrounds</button><button data-tab="projects">Projects</button><button data-tab="edit">Edit</button></div>
  <div class="ed-lpanels">
   <div data-panel="uploads">
    <button class="btn pri sm" id="upBtn" style="width:100%">Upload photos or logos</button>
-   <p style="color:var(--muted);font-size:.8rem">Click an upload to place it on the canvas. Uploads stay in this session.</p>
+   <div class="addgrid" style="margin-top:8px"><button class="btn sec sm" id="addImg">Add a picture</button><button class="btn sec sm" id="addBgImg">Photo as background</button></div>
+   <p style="color:var(--muted);font-size:.8rem">Click or drag an upload onto the canvas. You can also drop picture files straight onto the canvas. Uploads stay in this session.</p>
    <div class="upgrid" id="upGrid"></div>
   </div>
   <div data-panel="templates">
@@ -47,19 +47,31 @@
    <p style="text-align:center"><button class="btn sec sm" id="tMore">Load more</button></p>
   </div>
   <div data-panel="elements">
-   <div class="panel-h">Shapes</div><div class="addgrid"><button class="btn sec sm" id="addRect">Rectangle</button><button class="btn sec sm" id="addRound">Rounded box</button><button class="btn sec sm" id="addCircle">Circle</button><button class="btn sec sm" id="addRing">Ring</button><button class="btn sec sm" id="addLine">Line</button></div>
-   <div class="panel-h">Stickers</div><div class="emo" id="emo"></div>
+   <input type="search" class="asq" data-for="elBtns" placeholder="Search elements…" aria-label="Search elements">
+   <div class="panel-h">Basic</div><div class="addgrid" id="elBtns"><button class="btn sec sm" id="addRect" data-k="rectangle box square">Rectangle</button><button class="btn sec sm" id="addRound" data-k="rounded box card">Rounded box</button><button class="btn sec sm" id="addCircle" data-k="circle dot">Circle</button><button class="btn sec sm" id="addRing" data-k="ring outline circle">Ring</button><button class="btn sec sm" id="addLine" data-k="line divider rule">Line</button></div>
+   <p style="color:var(--muted);font-size:.8rem">More vector shapes are in <b>Shapes</b>, and emoji in <b>Stickers</b>.</p>
+  </div>
+  <div data-panel="shapes">
+   <input type="search" class="asq" data-for="shGrid" placeholder="Search shapes… (star, arrow, heart)" aria-label="Search shapes">
+   <div class="assetg sh" id="shGrid" style="margin-top:10px"></div>
+   <p style="color:var(--muted);font-size:.8rem">Click to add, or drag onto the canvas. Colour, outline and gradient are in the right panel.</p>
+  </div>
+  <div data-panel="stickers">
+   <input type="search" class="asq" data-for="emo" placeholder="Search stickers… (diwali, cricket, love)" aria-label="Search stickers">
+   <div class="assetg" id="emo" style="margin-top:10px"></div>
   </div>
   <div data-panel="text">
    <div class="panel-h">Add text</div><div class="addgrid"><button class="btn sec sm" id="addHead">Heading</button><button class="btn sec sm" id="addSub">Subheading</button><button class="btn sec sm" id="addScript">Script</button><button class="btn sec sm" id="addHindi">हिन्दी</button></div>
    <div class="panel-h">Text styles</div><div class="addgrid" id="tstyles"></div>
   </div>
-  <div data-panel="photos">
-   <div class="panel-h">Your pictures</div><div class="addgrid"><button class="btn sec sm" id="addImg">Upload photo or logo</button><button class="btn sec sm" id="addBgImg">Photo as background</button></div>
-   <div class="panel-h">Photo frames</div><p style="color:var(--muted);font-size:.8rem;margin:0 0 8px">Add a frame, then click it to fill it with your photo.</p><div class="addgrid" id="frames"></div>
+  <div data-panel="frames">
+   <div class="panel-h" style="margin-top:0">Photo frames</div><p style="color:var(--muted);font-size:.8rem;margin:0 0 8px">Add a frame, then click it to fill it with your photo.</p><div class="addgrid" id="frames"></div>
+   <div class="panel-h">Border frames</div><div class="addgrid" id="bframes"></div>
   </div>
   <div data-panel="bg" class="props">
    <div class="panel-h">Colour themes</div><div class="sw" id="bgSw"></div>
+   <div class="panel-h">Transparent</div>
+   <div class="row"><label for="bgNone">Transparent canvas</label><input type="checkbox" id="bgNone" data-bg="none" style="width:20px;height:20px;accent-color:var(--brand)"></div><p style="color:var(--muted);font-size:.8rem;margin:0">Shown as a checkerboard. Export PNG or WebP keeps it transparent.</p>
    <div class="panel-h">Custom colours</div>
    <div class="row"><label>Colour 1</label><input type="color" data-bg="c1"></div><div class="row"><label>Colour 2</label><input type="color" data-bg="c2"></div><div class="row"><label>Angle</label><input type="range" min="0" max="360" data-bg="angle"></div>
    <div class="panel-h">Pattern</div>
@@ -80,6 +92,24 @@
 <div class="ed-status" id="status"><span id="stMsg">Ready</span><span id="stDim"></span><span id="stSel"></span><span class="sp"></span><button type="button" id="zOut" aria-label="Zoom out">−</button><input type="range" id="zRange" min="5" max="400" value="50" aria-label="Zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><span id="zPct">50%</span><button type="button" id="zFit">Fit</button><button type="button" id="z100">100%</button></div>
 </div>
 <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Command bar"><div class="box"><input id="cmdQ" type="text" placeholder="Type a command: add heading, resize, download, theme…" autocomplete="off" aria-label="Command"><ul id="cmdList" role="listbox"></ul></div></div>
+<dialog class="dlg" id="csDlg" aria-labelledby="csT"><h2 id="csT" style="font-size:1.1rem;margin:0 0 6px">Canvas size</h2>
+ <div class="row2"><label for="csW">Width (px)</label><input type="number" id="csW" min="50" max="6000"></div>
+ <div class="row2"><label for="csH">Height (px)</label><input type="number" id="csH" min="50" max="6000"></div>
+ <div class="row2"><label for="csMode">What happens</label><select id="csMode"><option value="canvas">Change canvas only (layers stay put)</option><option value="scale">Scale everything to fit</option></select></div>
+ <div class="row2" id="csAnchRow"><label>Anchor</label><div class="anch" id="csAnch"></div></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" id="csCancel" type="button">Cancel</button><button class="btn pri" id="csGo" type="button">Apply</button></div></dialog>
+<dialog class="dlg" id="expDlg" aria-labelledby="exT"><h2 id="exT" style="font-size:1.1rem;margin:0 0 6px">Export</h2>
+ <div class="row2"><label for="exFmt2">Format</label><select id="exFmt2"><option value="png">PNG (sharp, can be transparent)</option><option value="jpg">JPG (small file)</option><option value="webp">WebP (small, modern)</option><option value="pdf">PDF (print)</option><option value="yt" id="exYt" hidden>YouTube JPG (under 2 MB)</option></select></div>
+ <div class="row2"><label for="exScope">What</label><select id="exScope"><option value="all">Whole design</option><option value="sel">Selected layer only</option></select></div>
+ <div class="row2"><label for="exScale">Size</label><select id="exScale2"><option value="1">1× original</option><option value="2" selected>2× high</option><option value="3">3× print</option><option value="4">4× large</option></select></div>
+ <div class="row2" id="exQrow"><label for="exQ2">Quality</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="exQ2" min="40" max="100" value="92" style="flex:1;accent-color:var(--brand)"><output id="exQo" style="width:34px;text-align:right;font-size:.8rem">92</output></div></div>
+ <div class="row2" id="exTrow"><label for="exTr">Transparent</label><input type="checkbox" id="exTr" style="width:20px;height:20px;accent-color:var(--brand)"></div>
+ <p id="exInfo" style="color:var(--muted);font-size:.82rem;margin:10px 0 0">…</p>
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" id="exCancel" type="button">Cancel</button><button class="btn pri" id="exGo" type="button">Download</button></div></dialog>
+<dialog class="dlg" id="rsDlg" aria-labelledby="rsT"><h2 id="rsT" style="font-size:1.1rem;margin:0 0 6px">Restore your work?</h2>
+ <p id="rsMsg" style="color:var(--muted);margin-top:0"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" id="rsNo" type="button">Start fresh</button><button class="btn pri" id="rsYes" type="button">Restore</button></div></dialog>
+<div class="ctxm" id="ctxm" role="menu"></div>
 <dialog class="dlg" id="pubDlg" aria-labelledby="pubT"><h2 id="pubT" style="font-size:1.2rem">Publish as template</h2>
  <p style="color:var(--muted);margin-top:0">Everyone will see this in the gallery and can like it. Text stays editable for visitors. Photos you added are public too, so remove personal photos first.</p>
  <div class="fld"><label for="pubName">Template name</label><input id="pubName" maxlength="100"></div>
@@ -92,6 +122,6 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/fx.js"></script><script src="js/editor.js"></script><script src="js/tools.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/fx.js"></script><script src="js/editor.js"></script><script src="js/tools.js"></script><script src="js/workspace.js"></script><script src="js/project.js"></script>
 <script src="js/cms.js"></script>
 </body></html>

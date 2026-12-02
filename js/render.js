@@ -61,8 +61,15 @@ function drawText(ctx,L){
   lines.forEach((ln,i)=>{const y=(i-(lines.length-1)/2)*lh;if(L.curve)drawCurved(ctx,L,ln,y);else paintLine(ctx,L,ln,ax,y,fill);});
   ctx.restore();
 }
+const _pc=new Map();function pathOf(d){let p=_pc.get(d);if(!p){p=new Path2D(d);_pc.set(d,p);}return p;}
 function drawShape(ctx,L){
   ctx.save();ctx.translate(L.x,L.y);ctx.rotate(rad(L.rot||0));ctx.globalAlpha=L.opacity==null?1:L.opacity;
+  if(L.path){
+    const P=pathOf(L.path);ctx.translate(-L.w/2,-L.h/2);ctx.scale(L.w/100,L.h/100);
+    if(L.fill&&L.fill!=='none'){if(L.grad&&L.grad.on){const[a,b,c,d]=gradLine(100,100,L.grad.angle||0);const g=ctx.createLinearGradient(50+a,50+b,50+c,50+d);g.addColorStop(0,L.grad.c1);g.addColorStop(1,L.grad.c2);ctx.fillStyle=g;}else ctx.fillStyle=L.fill;ctx.fill(P);}
+    if(L.stroke&&L.stroke.on){ctx.lineWidth=L.stroke.width/((Math.abs(L.w)+Math.abs(L.h))/200);ctx.lineJoin='round';ctx.strokeStyle=L.stroke.color;ctx.stroke(P);}
+    ctx.restore();return;
+  }
   ctx.beginPath();
   if(L.type==='circle')ctx.ellipse(0,0,Math.abs(L.w/2),Math.abs(L.h/2),0,0,Math.PI*2);else rr(ctx,-L.w/2,-L.h/2,L.w,L.h,L.radius||0);
   if(L.fill&&L.fill!=='none'){
@@ -129,9 +136,12 @@ PW.renderDesign=function(canvas,d,o){
   o=o||{};const ctx=canvas.getContext('2d'),s=canvas.width/d.w;PW._s=s;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(s,0,0,s,0,0);
   const b=d.bg,[x0,y0,x1,y1]=gradLine(d.w,d.h,b.angle==null?160:b.angle),g=ctx.createLinearGradient(d.w/2+x0,d.h/2+y0,d.w/2+x1,d.h/2+y1);
-  g.addColorStop(0,b.c1);g.addColorStop(1,b.c2);ctx.fillStyle=g;ctx.fillRect(0,0,d.w,d.h);
-  drawPattern(ctx,d.w,d.h,b.pattern);
+  g.addColorStop(0,b.c1);g.addColorStop(1,b.c2);
+  if(!b.none){ctx.fillStyle=g;ctx.fillRect(0,0,d.w,d.h);drawPattern(ctx,d.w,d.h,b.pattern);}
   const one=(c,L,o)=>{
+    const sk=L.skx||L.sky;if(sk){c.save();c.translate(L.x,L.y);c.transform(1,Math.tan(rad(L.sky||0)),Math.tan(rad(L.skx||0)),1,0,0);c.translate(-L.x,-L.y);}
+    one2(c,L,o);if(sk)c.restore();};
+  const one2=(c,L,o)=>{
     if(L.type==='text'){if(L.text!=='')drawText(c,L);else{c.save();c.font=fontStr(L);L._h=L.size*(L.lh||1.2);c.restore();}}
     else if(L.type==='image')drawImage(c,L);else if(L.type==='slot')drawSlot(c,L,o);else drawShape(c,L);};
   for(const L of d.layers){if(L.hidden)continue;
