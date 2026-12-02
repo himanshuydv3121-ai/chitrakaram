@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared design | Chitrakaram</title>
+<meta name="description" content="A design shared from Chitrakaram.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F26A00">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="share">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main"><section class="sec"><div class="wrap" style="max-width:760px;text-align:center">
+ <h1 style="font-size:1.6rem;margin:0" id="ttl">Loading shared design…</h1>
+ <p style="color:var(--muted)" id="sub">Fetching the link.</p>
+ <div id="stage" style="margin:20px auto;max-width:560px"><canvas id="cv" style="width:100%;height:auto;border-radius:10px;box-shadow:var(--shadow);display:none" aria-label="Shared design preview"></canvas></div>
+ <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" id="copy" hidden>Edit my own copy</button><a class="btn sec" href="templates.html">Browse templates</a></div>
+ <p style="color:var(--muted);font-size:.85rem;margin-top:18px">This is a snapshot. Editing makes your own copy and never changes the original.</p>
+</div></section></main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/fx.js"></script>
+<script src="js/cms.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',async function(){
+ var $=PW.$,t=new URLSearchParams(location.search).get('s');
+ function fail(m){$('#ttl').textContent='Link not available';$('#sub').textContent=m;}
+ if(!t)return fail('This link is missing its code.');
+ if(!PW.db.getShared)return fail('Shared links need an online connection.');
+ try{
+  var r=await PW.db.getShared(t);if(!r)return fail('This link was not found, or it was removed.');
+  var d=r.design;if(!d||!Array.isArray(d.layers)||!(d.w>=50&&d.h>=50))return fail('This design could not be read.');
+  d.guides=[];await PW.ensureFonts(d);var c=$('#cv');c.width=Math.min(d.w,1080);c.height=Math.round(c.width*d.h/d.w);
+  PW.renderDesign(c,d,{});c.style.display='block';$('#ttl').textContent=r.name||'Shared design';$('#sub').textContent=d.w+' × '+d.h+' px';
+  var b=$('#copy');b.hidden=false;b.onclick=function(){d.id=PW.uid();d.name=(r.name||'Design')+' (copy)';try{sessionStorage.setItem('pw_draft',JSON.stringify(d));}catch(e){return PW.toast('This design is too large to copy here.');}location.href='editor.html?draft=1';};
+ }catch(e){fail('Could not load it: '+(e.message||'please try again'));}
+});
+</script>
+</body></html>

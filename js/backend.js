@@ -54,6 +54,14 @@ PW.db={
     return{id:r.data.id,owner:u&&u.email,name:r.data.name,design:r.data.design,thumb:r.data.thumb,updated:Date.parse(r.data.updated_at)};
   },
   async del(id){const r=await sb.from('designs').delete().eq('id',id);if(r.error)throw new Error(nice(r.error));},
+  async share(o){
+    const r=await sb.from('design_shares').insert({design_id:o.id,name:o.name,design:o.design,thumb:o.thumb}).select('token').single();
+    if(r.error)throw new Error(nice(r.error));return r.data.token;
+  },
+  async getShared(t){
+    const r=await sb.rpc('get_shared_design',{t:String(t||'').slice(0,64)});
+    if(r.error)throw new Error(nice(r.error));return r.data&&r.data[0]?r.data[0]:null;
+  },
   async byOwner(){
     const r=await sb.from('designs').select('id,name,thumb,updated_at').order('updated_at',{ascending:false});
     if(r.error)throw new Error(nice(r.error));const u=PW.auth.current();

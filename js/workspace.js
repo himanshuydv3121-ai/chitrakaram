@@ -209,10 +209,27 @@ const im=M('Image')[1],ri=im.findIndex(x=>x[0]==='Resize canvas…');im.splice(r
 const lay=M('Layer')[1],bi=lay.findIndex(x=>x[0]==='Bring forward');
 lay.splice(bi,2,['Bring to front',()=>reorder('front'),'Ctrl ⇧ ]'],['Bring forward',()=>reorder('fwd'),'Ctrl ]'],['Send backward',()=>reorder('bwd'),'Ctrl ['],['Send to back',()=>reorder('back'),'Ctrl ⇧ [']);
 const vw=M('View')[1];vw.push('-',['Snap to layers and guides',()=>PW.toast(E.toggle('snap')?'Snapping on':'Snapping off')],['Show guides',()=>PW.toast(E.toggle('guides')?'Guides shown':'Guides hidden')],['Clear all guides',clearGuides]);
+const fl=M('File')[1],sv=fl.findIndex(x=>x[0]==='Save');fl.splice(sv+1,0,['Copy share link',E.shareLink]);
 const sel=['Select',[['Select all',selectAll,'Ctrl A'],['Deselect',deselect,'Esc'],['Invert selection',invertSel],'-',['All text',()=>selType('text')],['All pictures',()=>selType('image')],['All shapes',()=>selType('shape')]]];
 const flt=['Filters',PW.FILTERS.map(f=>[f[1],()=>E.applyPreset(f[0])])];
 E.menus.splice(E.menus.findIndex(m=>m[0]==='View'),0,sel,flt);
 E.renderMenus();
+/* Auto enhance: histogram-based levels + gentle colour boost, stored as non-destructive adjustments */
+function autoEnhance(){
+  const L=E.getSel();if(!L)return PW.toast('Select a picture first');
+  if(L.type!=='image'&&L.type!=='slot')return PW.toast('Auto enhance works on pictures.');
+  const bm=L.type==='image'?E.bm(L):null;if(!bm){if(L.type==='slot')PW.toast('Fill the frame with a photo first.');return;}
+  const k=Math.min(1,256/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));
+  const g=c.getContext('2d');g.drawImage(bm,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data,h=new Array(256).fill(0);let n=0,sum=0;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const l=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);h[l]++;n++;sum+=l;}
+  if(n<50)return PW.toast('Not enough picture to analyse.');
+  let a=0,lo=0,hi=255;for(let i=0;i<256;i++){a+=h[i];if(a>=n*.005){lo=i;break;}}a=0;for(let i=255;i>=0;i--){a+=h[i];if(a>=n*.005){hi=i;break;}}
+  if(hi-lo<20){lo=0;hi=255;}
+  const mean=(sum/n-lo)/Math.max(1,hi-lo),gm=Math.max(.75,Math.min(1.6,Math.log(Math.max(.05,Math.min(.95,mean)))/Math.log(.5)));
+  const f=PW.fxOf(L);f.levels={b:Math.min(80,lo),w:Math.max(175,hi),g:Math.round(gm*100)/100};f.vibrance=Math.max(f.vibrance||0,14);delete f.preset;
+  E.commit();E.draw();E.buildProps(true);PW.toast('Auto enhanced. Fine-tune in Levels, or undo.');
+}
+E.autoEnhance=autoEnhance;
 E.align=align;E.reorder=reorder;E.openCanvasSize=openCs;E.trim=trim;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

@@ -153,10 +153,10 @@ function setTab(t){edEl.dataset.tab=t;$$('.ed-tabs button').forEach(b=>b.classLi
 $$('.ed-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 /* ---------- tools ---------- */
-const TOOLS=[['move','✥','Move / Select layer (V)'],['crop','⛶','Crop canvas (C)'],['select','⬚','Rectangle select (M)'],['brush','✎','Brush (B)'],['eraser','⌫','Eraser (E)'],['text','T','Text (T)'],['shape','◇','Shapes (U)'],['retouch','✚','Retouch (R)']];
+const TOOLS=[['move','✥','Move / Select layer (V)'],['crop','⛶','Crop canvas (C)'],['select','⬚','Rectangle select (M)'],['brush','✎','Brush (B)'],['eraser','⌫','Eraser (E)'],['text','T','Text (T)'],['shape','◇','Shapes (U)'],['retouch','✚','Retouch: heal, clone, dodge, burn, smudge… (R)'],['pencil','✏','Pencil (N)'],['airbrush','☁','Airbrush (A)'],['bucket','⛾','Paint bucket (K)'],['gradient','◐','Gradient (G)'],['picker','⌖','Colour picker (I)']];
 $('#tools').innerHTML=TOOLS.map(t=>`<button type="button" class="tb" data-tool="${t[0]}" data-tip="${t[2]}" aria-label="${t[2]}">${t[1]}</button>`).join('');
 $$('#tools .tb').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-const HINT={move:'Click a layer to select. Drag to move. Shift-click for several.',crop:'Drag to choose the crop area, then press Apply or Enter.',select:'Drag to select a rectangle. Delete clears it on the selected picture.',brush:'Paint on the selected picture (or a new paint layer).',eraser:'Erase parts of the selected picture.',text:'Click on the canvas to add text.',shape:'Drag on the canvas to draw a shape.',retouch:'Choose a retouch mode, then paint on the picture.'};
+const HINT={move:'Click a layer to select. Drag to move. Shift-click for several.',crop:'Drag to choose the crop area, then press Apply or Enter.',select:'Drag to select a rectangle. Delete clears it on the selected picture.',brush:'Paint on the selected picture (or a new paint layer).',eraser:'Erase parts of the selected picture.',text:'Click on the canvas to add text.',shape:'Drag on the canvas to draw a shape.',retouch:'Choose a retouch mode, then paint on the picture.',pencil:'Draw hard-edged lines on the selected picture.',airbrush:'Spray soft colour. Low flow builds up.',bucket:'Click an area of the picture to fill it with colour.',gradient:'Drag to paint a gradient.',picker:'Click the design to pick a colour.'};
 function setTool(t){
   const old=E.tools[tool];if(old&&old.stop&&tool!==t)old.stop();
   tool=t;$$('#tools .tb').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
@@ -344,6 +344,8 @@ function buildGroups(){
   const sub=t=>`<div class="panel-h">${t}</div>`;
   const adj=sub('Light')+F('brightness','Brightness')+F('contrast','Contrast')+F('exposure','Exposure')+F('highlights','Highlights')+F('shadows','Shadows')+F('whites','Whites')+F('blacks','Blacks')
    +sub('Colour')+F('saturation','Saturation')+F('vibrance','Vibrance')+F('hue','Hue',-180,180)+F('temperature','Temperature')+F('tint','Tint')
+   +sub('Colour balance')+F('cbR','Cyan ↔ Red')+F('cbG','Magenta ↔ Green')+F('cbB','Yellow ↔ Blue')
+   +sub('Colour grading')+F('gsh','Shadow hue',0,360,1,0)+F('gss','Shadow tint',0,100,1,0)+F('ghh','Highlight hue',0,360,1,40)+F('ghs','Highlight tint',0,100,1,0)
    +sub('Detail')+F('sharpen','Sharpen',0,100)
    +sub('Levels')+F('levels.b','Black point',0,254,1,0)+F('levels.g','Midtones',.3,3,.05,1)+F('levels.w','White point',1,255,1,255)
    +sub('Curves')+F('curve.s','Shadows',-50,50)+F('curve.m','Midtones',-50,50)+F('curve.h','Highlights',-50,50)
@@ -356,9 +358,9 @@ function buildGroups(){
    <div class="row"><label>Canvas size</label><div style="display:flex;gap:6px"><input type="number" id="rsW" min="50" max="6000"><input type="number" id="rsH" min="50" max="6000"></div></div>
    <div class="seg"><button type="button" data-do="resize">Apply size</button><button type="button" data-do="rotCL">↺ Canvas</button><button type="button" data-do="rotCR">↻ Canvas</button></div>
    <p class="hint">Straighten tilts the selected layer. Resize scales everything to the new size.</p>`);
-  h+=GROUP('adjust','Adjust',adj+`<div class="seg"><button type="button" data-do="resetAdj">Reset adjustments</button></div><p class="hint">Applies to the selected layer.</p>`);
+  h+=GROUP('adjust','Adjust',`<div class="seg" style="margin-bottom:8px"><button type="button" data-do="autoEnhance" title="Stretches tones and boosts colour using the picture's own histogram">✦ Auto enhance</button></div>`+adj+`<div class="seg"><button type="button" data-do="resetAdj">Reset adjustments</button></div><p class="hint">Applies to the selected layer.</p>`);
   h+=GROUP('filters','Filters',`<div class="fxchips" id="fxchips">${PW.FILTERS.map(f=>`<button type="button" data-fl="${f[0]}">${f[1]}</button>`).join('')}</div><p class="hint">Presets set the adjustments, vignette and grain on the selected layer.</p>`);
-  h+=GROUP('retouch','Retouch',`<div class="seg"><button type="button" data-mode="heal">Spot heal</button><button type="button" data-mode="clone">Clone</button><button type="button" data-mode="smooth">Skin smoothing</button><button type="button" data-mode="redeye">Red eye</button><button type="button" data-mode="liquify">Liquify</button></div><p class="hint">Pick a mode, then paint on the selected picture. Clone: Alt-click to set the source.</p>`,'nofx');
+  h+=GROUP('retouch','Retouch',`<div class="seg"><button type="button" data-mode="heal">Spot heal</button><button type="button" data-mode="clone">Clone</button><button type="button" data-mode="smooth">Skin smoothing</button><button type="button" data-mode="redeye">Red eye</button><button type="button" data-mode="liquify">Liquify</button><button type="button" data-mode="dodge">Dodge</button><button type="button" data-mode="burn">Burn</button><button type="button" data-mode="sponge">Sponge</button><button type="button" data-mode="smudge">Smudge</button><button type="button" data-mode="whiten">Teeth whitening</button><button type="button" data-mode="eyes">Eye enhance</button></div><p class="hint">Pick a mode, then paint on the selected picture. Clone: Alt-click to set the source.</p>`,'nofx');
   h+=GROUP('remove','Remove',`<div class="seg"><button type="button" data-do="bgremove">Background remover</button><button type="button" data-mode="magic">Magic eraser</button><button type="button" data-mode="objrem">Object remover</button></div>${OPT('bgtol','BG tolerance',2,120,1,32)}<p class="hint">Works best on plain backgrounds. Colour-based, so rougher than AI tools. Magic eraser: click an area. Object remover: paint over the object.</p>`,'nofx');
   h+=GROUP('ai','AI Studio',`<p class="hint" style="margin-top:8px">Magic Edit, AI Expand, AI Upscale and Background Generator need a paid AI service, so they are left out for now.</p>`,'soon');
   h+=GROUP('layers','Layers',`<div class="lyrs" id="lyrs"></div>
@@ -368,7 +370,10 @@ function buildGroups(){
    <div class="row"><label>Mask</label><select data-p="mask.shape" data-t="txt"><option value="off">None</option><option value="circle">Circle</option><option value="round">Rounded</option><option value="rect">Rectangle</option></select></div>
    ${R('Mask edge',rng('mask.feather',0,60,1,0))}
    <p class="hint">Shift-click layers to select several, then Group.</p>`);
-  h+=GROUP('effects','Effects',`${R('Blur',rng('fx.blur',0,40,1,0))}${R('Glow',rng('fx.glow',0,100,1,0))}${R('Grain',rng('fx.grain',0,100,1,0))}${R('Vignette',rng('fx.vignette',0,100,1,0))}
+  h+=GROUP('effects','Effects',`${R('Blur',rng('fx.blur',0,40,1,0))}${R('Glow',rng('fx.glow',0,100,1,0))}${R('Grain',rng('fx.grain',0,100,1,0))}${R('Vignette',rng('fx.vignette',0,100,1,0))}${R('Noise',rng('fx.noise',0,100,1,0))}
+   <div class="panel-h" style="margin-top:12px">Blur and motion</div>${R('Motion blur',rng('fx.motion',0,100,1,0))}${R('Motion angle',rng('fx.motionAngle',0,180,1,0))}${R('Radial blur',rng('fx.radial',0,100,1,0))}${R('Bokeh',rng('fx.bokeh',0,100,1,0))}
+   <div class="panel-h" style="margin-top:12px">Lens and film</div>${R('Chromatic aberration',rng('fx.chroma',0,20,1,0))}${R('Glitch',rng('fx.glitch',0,100,1,0))}${R('Light leak',rng('fx.leak',0,100,1,0))}${R('Leak colour',rng('fx.leakHue',0,360,1,20))}${R('Lens flare',rng('fx.flare',0,100,1,0))}${R('Flare X',rng('fx.flareX',0,100,1,70))}${R('Flare Y',rng('fx.flareY',0,100,1,30))}
+   <div class="panel-h" style="margin-top:12px">Texture</div>${R('Amount',rng('fx.texture',0,100,1,0))}${R('Kind',`<select data-p="fx.textureKind" data-t="txt" data-def="paper"><option value="paper">Paper</option><option value="canvas">Canvas</option><option value="grunge">Grunge</option></select>`)}
    <div class="panel-h" style="margin-top:12px">Shadow</div>${R('On',chk('fx.dshadow.on'))}${R('Colour',col('fx.dshadow.color'))}${R('Blur',rng('fx.dshadow.blur',0,80,1,20))}${R('Offset X',rng('fx.dshadow.x',-80,80,1,0))}${R('Offset Y',rng('fx.dshadow.y',-80,80,1,10))}
    <div class="panel-h" style="margin-top:12px">Duotone</div>${R('On',chk('fx.duo.on'))}${R('Shadows',col('fx.duo.c1'))}${R('Highlights',col('fx.duo.c2'))}
    <div class="seg" style="margin-top:8px"><button type="button" data-do="resetFx">Reset effects</button></div>`);
@@ -416,6 +421,7 @@ groupsEl.addEventListener('click',e=>{
   else if(a==='rotCL')rotateCanvas(-1);else if(a==='rotCR')rotateCanvas(1);
   else if(a==='resize'){const w=Math.max(50,Math.min(6000,+$('#rsW',groupsEl).value||D.w)),h=Math.max(50,Math.min(6000,+$('#rsH',groupsEl).value||D.h));resizeTo(w,h);setSizeSel();syncGroups();}
   else if(a==='resetAdj'){if(!L)return;const f=PW.fxOf(L);PW.FX_ADJ.forEach(k=>delete f[k]);delete f.preset;commit();draw();syncGroups();}
+  else if(a==='autoEnhance'){if(E.autoEnhance)E.autoEnhance();}
   else if(a==='resetFx'){if(!L)return;L.fx={};delete L.blend;delete L.mask;commit();draw();syncGroups();}
   else if(a==='bgremove'){if(E.removeBg)E.removeBg();}
   else if(a==='addLayer'){const n=E.newPaintLayer();commit();refresh();buildProps();PW.toast('Paint layer added. Use the Brush to draw on it.');}
@@ -426,7 +432,7 @@ groupsEl.addEventListener('click',e=>{
 
 /* ---------- undo / keyboard ---------- */
 $('#undo').onclick=()=>go(hpos-1);$('#redo').onclick=()=>go(hpos+1);
-const DEFKEYS={move:'v',crop:'c',select:'m',brush:'b',eraser:'e',text:'t',shape:'u',retouch:'r'};
+const DEFKEYS={move:'v',crop:'c',select:'m',brush:'b',eraser:'e',text:'t',shape:'u',retouch:'r',pencil:'n',airbrush:'a',bucket:'k',gradient:'g',picker:'i'};
 function toolKeys(){const k=PW.prefs().keys||{},o={};Object.keys(DEFKEYS).forEach(t=>{const c=String(k[t]||DEFKEYS[t]).toLowerCase().slice(0,1);o[c]=t;});return o;}
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable)return;
@@ -444,7 +450,7 @@ document.addEventListener('keydown',e=>{
   else if(!mod&&toolKeys()[k]){setTool(toolKeys()[k]);}
   else if(e.key==='Escape'){const T=E.tools[tool];if(T&&T.cancel)T.cancel();else{E.sel=null;selectLayer(null);}drawOverlay();}
   else if(e.key==='Enter'){const T=E.tools[tool];if(T&&T.apply){e.preventDefault();T.apply();}}
-  else if(e.key==='['||e.key===']'){const o=E.opt;const key=tool==='eraser'?'esize':'size';o[key]=Math.max(2,(o[key]||40)+(e.key===']'?8:-8));syncOpts();drawOverlay();}
+  else if(e.key==='['||e.key===']'){const o=E.opt;const key={eraser:'esize',pencil:'psize',airbrush:'asize',retouch:'rsize'}[tool]||'size';o[key]=Math.max(2,(o[key]||40)+(e.key===']'?8:-8));syncOpts();drawOverlay();}
   else if(L&&!L.locked&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(E.sel&&L.type==='image'&&E.tools.select&&E.tools.select.clearSel){E.tools.select.clearSel();}else delSel();}
   else if(L&&!L.locked&&e.key.startsWith('Arrow')){e.preventDefault();const s=e.shiftKey?20:2;movers().forEach(L=>{if(e.key==='ArrowLeft')L.x-=s;if(e.key==='ArrowRight')L.x+=s;if(e.key==='ArrowUp')L.y-=s;if(e.key==='ArrowDown')L.y+=s;});draw();clearTimeout(go._t);go._t=setTimeout(commit,400);}
 });
@@ -476,6 +482,14 @@ function loadJsPdf(){return new Promise((res,rej)=>{if(window.jspdf)return res()
 $('#dlBtn').onclick=()=>exportAs('png');
 document.addEventListener('click',e=>{if(!e.target.closest('.mn'))$$('.mn.open').forEach(m=>m.classList.remove('open'));});
 if($('#safeBtn'))$('#safeBtn').onclick=()=>{safeOn=!safeOn;updSafe();drawOverlay();};
+async function shareLink(){
+  if(needLogin('share'))return;if(!PW.db.share)return PW.toast('Share links need an online account. Try again when you are connected.',4000);
+  try{PW.toast('Creating link…');selectLayer(null);const c=await renderOut(.3),t=document.createElement('canvas');t.width=360;t.height=Math.round(360*D.h/D.w);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+    const tok=await PW.db.share({id:D.id,name:D.name||'Untitled poster',design:clone(D),thumb:t.toDataURL('image/jpeg',.75)}),url=location.origin+location.pathname.replace(/[^/]*$/,'')+'share.html?s='+tok;
+    try{await navigator.clipboard.writeText(url);PW.toast('Link copied. Anyone with it can view a snapshot and make their own copy.',5000);}catch(x){prompt('Copy this link:',url);}
+    if(navigator.share){try{await navigator.share({title:D.name,text:'See my design on Chitrakaram',url});}catch(x){}}
+  }catch(x){PW.toast('Could not create the link: '+(x.message||'please try again'),4500);}
+}
 async function doShare(){
   if(needLogin('share'))return;selectLayer(null);const c=await renderOut(1),b=await blobOf(c,'image/png'),f=new File([b],fname('png'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:D.name,text:'Made with Chitrakaram'});return;}catch(e){if(e.name==='AbortError')return;}}
@@ -551,7 +565,7 @@ function buildCmds(){
   [['uploads','Uploads'],['templates','Templates'],['text','Text'],['elements','Elements'],['shapes','Shapes'],['stickers','Stickers'],['frames','Frames'],['bg','Backgrounds'],['projects','Projects']].forEach(x=>A('Open panel: '+x[1],'tab go',()=>setTab(x[0])));[['move','Move'],['crop','Crop'],['select','Select'],['brush','Brush'],['eraser','Eraser'],['text','Text tool'],['shape','Shape tool'],['retouch','Retouch']].forEach(x=>A('Tool: '+x[1],'tool',()=>setTool(x[0])));[['adjust','Adjust'],['filters','Filters'],['effects','Effects'],['layers','Layers'],['remove','Remove'],['export','Export']].forEach(x=>A('Open group: '+x[1],'panel right',()=>gOpen(x[0])));
   PW.THEMES.forEach(t=>A('Theme: '+t[1],'colour dark light',()=>PW.setTheme(t[0])));
   A('Download PNG','export save image',()=>{if(!needLogin('download'))exportAs('png');});A('Download JPG','export',()=>{if(!needLogin('download'))exportAs('jpg');});A('Download PDF','export print',()=>{if(!needLogin('download'))exportAs('pdf');});
-  A('Save to My designs','store',()=>$('#saveBtn').click());A('Share on WhatsApp','send',()=>$('#shareBtn').click());
+  A('Save to My designs','store',()=>$('#saveBtn').click());A('Share on WhatsApp','send',()=>$('#shareBtn').click());A('Copy share link','link cloud',shareLink);
   if(D&&D.w===1280&&D.h===720)A('Toggle YouTube safe zone','youtube guide',()=>$('#safeBtn').click());
   return c;
 }
@@ -581,6 +595,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 /* ---------- extended API for js/workspace.js and js/project.js ---------- */
 Object.defineProperties(E,{selIds:{get:()=>selIds},hpos:{get:()=>hpos},snapOn:{get:()=>snapOn}});
 Object.assign(E,{
+  shareLink:()=>shareLink(),
   setSel(ids){selIds=new Set(ids);selId=ids.length?ids[ids.length-1]:null;drawOverlay();buildProps();renderLayers();status();},
   setTab:t=>setTab(t),gOpen:id=>gOpen(id),fit:()=>fit(),zoom:p=>setZoom(p),setSizeSel:()=>setSizeSel(),syncBg:()=>syncBg(),
   addImage:(s,w,h,bg)=>addImage(s,w,h,bg),clone:o=>clone(o),movers:()=>movers(),

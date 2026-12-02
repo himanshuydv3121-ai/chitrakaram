@@ -1,8 +1,8 @@
 /* Per-layer effects pipeline: adjustments, filters, effects, blend, mask. Runs only for layers that use them. */
 (function(){
 const PW=window.PW=window.PW||{};
-const ADJ=['brightness','contrast','exposure','saturation','hue','temperature','vibrance','tint','highlights','shadows','whites','blacks','sharpen','levels','curve','hsl'];
-const FLT=ADJ.concat(['gray','sepia','vignette','grain','glow','duo']);
+const ADJ=['brightness','contrast','exposure','saturation','hue','temperature','vibrance','tint','highlights','shadows','whites','blacks','sharpen','levels','curve','hsl','cbR','cbG','cbB','gsh','gss','ghh','ghs'];
+const FLT=ADJ.concat(['gray','sepia','vignette','grain','glow','duo','motion','motionAngle','radial','chroma','glitch','noise','leak','leakHue','flare','flareX','flareY','bokeh','texture','textureKind']);
 const BANDS=[['red',0],['orange',30],['yellow',60],['green',120],['aqua',180],['blue',240],['purple',275],['magenta',320]];
 PW.FX_BANDS=BANDS;
 PW.FX_ADJ=ADJ;PW.FX_FLT=FLT;
@@ -18,7 +18,14 @@ PW.FILTERS=[
  ['cool','Cool',{temperature:-42,saturation:6}],
  ['bw','Black & White',{gray:100,contrast:14}],
  ['noir','Noir',{gray:100,contrast:42,brightness:-8,vignette:55,grain:18}],
- ['dream','Dreamy',{glow:45,brightness:6,saturation:12,contrast:-8}]
+ ['dream','Dreamy',{glow:45,brightness:6,saturation:12,contrast:-8}],
+ ['landscape','Landscape',{vibrance:32,contrast:12,saturation:8,highlights:-15,shadows:18,sharpen:25}],
+ ['matte','Matte',{contrast:-14,blacks:35,saturation:-10,brightness:4}],
+ ['glitch','Glitch',{glitch:45,chroma:4,contrast:10}],
+ ['leak','Light leak',{leak:55,saturation:8,glow:10}],
+ ['flare','Lens flare',{flare:60,flareX:72,flareY:26}],
+ ['bokeh','Bokeh',{bokeh:55,glow:14}],
+ ['filmgrain','Film grain',{noise:28,grain:26,contrast:8,vignette:20}]
 ];
 PW.fxOf=L=>L.fx||(L.fx={});
 function nz(v){return v!=null&&v!==0&&v!==false&&v!=='';}
@@ -28,7 +35,7 @@ PW.fxNeeds=function(L){
   const f=L.fx;if(!f)return false;
   if(f.dshadow&&f.dshadow.on)return true;
   if(f.duo&&f.duo.on)return true;
-  for(const k of ['brightness','contrast','exposure','saturation','hue','temperature','vibrance','tint','highlights','shadows','whites','blacks','sharpen','gray','sepia','vignette','grain','glow','blur'])if(nz(f[k]))return true;
+  for(const k of ['brightness','contrast','exposure','saturation','hue','temperature','vibrance','tint','highlights','shadows','whites','blacks','sharpen','gray','sepia','vignette','grain','glow','blur','motion','radial','chroma','glitch','noise','leak','flare','bokeh','texture','cbR','cbG','cbB','gss','ghs'])if(nz(f[k]))return true;
   if(levelsOn(f)||curveOn(f)||hslOn(f))return true;
   return false;
 };
@@ -79,7 +86,8 @@ function hsl2rgb(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?
 let Tm=null;
 function pixels(ctx,f,L,s,W,H){
   const lv=levelsOn(f),cu=curveOn(f),hs=hslOn(f),tn=f.highlights||f.shadows||f.whites||f.blacks,vb=f.vibrance,ti=f.tint,sh=f.sharpen;
-  const need=f.temperature||f.grain||f.vignette||(f.duo&&f.duo.on)||lv||cu||hs||tn||vb||ti||sh;if(!need)return;
+  const nsz=f.noise,cbx=f.cbR||f.cbG||f.cbB,gdx=f.gss||f.ghs;
+  const need=nsz||cbx||gdx||f.temperature||f.grain||f.vignette||(f.duo&&f.duo.on)||lv||cu||hs||tn||vb||ti||sh;if(!need)return;
   const q=rect(L,s,W,H);if(q.w<1||q.h<1)return;
   const im=ctx.getImageData(q.x0,q.y0,q.w,q.h),d=im.data,b=PW.layerBox(L),cx=L.x*s-q.x0,cy=L.y*s-q.y0,R=Math.max(1,Math.hypot(b.w,b.h)/2*s);
   const t=(f.temperature||0)*.6,gr=(f.grain||0)*1.1,vg=(f.vignette||0)/100,du=f.duo&&f.duo.on,c1=du?hex(f.duo.c1):0,c2=du?hex(f.duo.c2):0;
@@ -88,6 +96,8 @@ function pixels(ctx,f,L,s,W,H){
   if(sh&&'filter' in ctx){Tm=cv(Tm,q.w,q.h);const tc=Tm.getContext('2d');tc.setTransform(1,0,0,1,0,0);tc.clearRect(0,0,q.w,q.h);tc.filter='blur('+Math.max(1,1.5*s).toFixed(2)+'px)';tc.drawImage(ctx.canvas,q.x0,q.y0,q.w,q.h,0,0,q.w,q.h);tc.filter='none';bl=tc.getImageData(0,0,q.w,q.h).data;}
   const shA=(sh||0)/100*1.6;
   let hb=null;if(hs){hb=BANDS.map(x=>{const v=f.hsl&&f.hsl[x[0]]||{};return[x[1],(v.h||0)*.5,(v.s||0)/100,(v.l||0)/100];});}
+  const cbr=(f.cbR||0)*.5,cbg=(f.cbG||0)*.5,cbb=(f.cbB||0)*.5,nA=(nsz||0)*1.4;
+  const gs=gdx?hsl2rgb(f.gsh||0,1,.5):null,gh=gdx?hsl2rgb(f.ghh==null?40:f.ghh,1,.5):null,gsA=(f.gss||0)/100,ghA=(f.ghs||0)/100;
   let seed=1234567;
   for(let y=0,i=0;y<q.h;y++)for(let x=0;x<q.w;x++,i+=4){
     const a=d[i+3];if(!a)continue;let r=d[i],g=d[i+1],bb=d[i+2];
@@ -99,8 +109,11 @@ function pixels(ctx,f,L,s,W,H){
       for(let j=0;j<8;j++){let dd=Math.abs(c[0]-hb[j][0]);if(dd>180)dd=360-dd;const w=Math.max(0,1-dd/45);if(w){dh+=hb[j][1]*w;ds+=hb[j][2]*w;dl+=hb[j][3]*w;}}
       if(dh||ds||dl){const sw=Math.min(1,c[1]*2);let H2=(c[0]+dh*sw+360)%360,S2=Math.max(0,Math.min(1,c[1]*(1+ds))),L2=Math.max(0,Math.min(1,c[2]+dl*.5*sw));const o=hsl2rgb(H2,S2,L2);r=o[0];g=o[1];bb=o[2];}}
     if(du){const l=(.299*r+.587*g+.114*bb)/255;r=c1[0]+(c2[0]-c1[0])*l;g=c1[1]+(c2[1]-c1[1])*l;bb=c1[2]+(c2[2]-c1[2])*l;}
+    if(cbx){const l=(.299*r+.587*g+.114*bb)/255,w=4*l*(1-l);r+=cbr*w;g+=cbg*w;bb+=cbb*w;}
+    if(gdx){const l=(.299*r+.587*g+.114*bb)/255,ws=(1-l)*(1-l)*gsA*.6,wh=l*l*ghA*.6;r+=(gs[0]-r)*ws+(gh[0]-r)*wh;g+=(gs[1]-g)*ws+(gh[1]-g)*wh;bb+=(gs[2]-bb)*ws+(gh[2]-bb)*wh;}
     if(t){r+=t;bb-=t;g+=t*.12;}
     if(tiA){g-=tiA;r+=tiA*.5;bb+=tiA*.5;}
+    if(nA){seed=(Math.imul(seed,1664525)+1013904223)|0;r+=((seed>>>9)/8388608-.5)*nA;seed=(Math.imul(seed,1664525)+1013904223)|0;g+=((seed>>>9)/8388608-.5)*nA;seed=(Math.imul(seed,1664525)+1013904223)|0;bb+=((seed>>>9)/8388608-.5)*nA;}
     if(gr){seed=(Math.imul(seed,1664525)+1013904223)|0;const n=((seed>>>9)/8388608-.5)*gr;r+=n;g+=n;bb+=n;}
     if(vg){const dd=Math.hypot(x-cx,y-cy)/R,k=Math.min(1,Math.max(0,(dd-.35)/.75));r*=1-vg*k*k;g*=1-vg*k*k;bb*=1-vg*k*k;}
     d[i]=r<0?0:r>255?255:r;d[i+1]=g<0?0:g>255?255:g;d[i+2]=bb<0?0:bb>255?255:bb;
@@ -118,6 +131,37 @@ function maskIt(ctx,L,s,W,H){
   g.fill();g.filter='none';
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(G,0,0);ctx.restore();
 }
+let T1=null,TX=null;
+function over(sc,q,W,H,paint,alpha,mode){G=cv(G,W,H);const g=G.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=1;paint(g);g.globalCompositeOperation='destination-in';g.drawImage(sc.canvas,0,0);g.globalCompositeOperation='source-over';
+  sc.save();sc.setTransform(1,0,0,1,0,0);sc.globalCompositeOperation=mode;sc.globalAlpha=alpha;sc.drawImage(G,0,0);sc.restore();}
+function chromaShift(sc,q,d){if(d<1)return;const im=sc.getImageData(q.x0,q.y0,q.w,q.h),src=new Uint8ClampedArray(im.data),o=im.data,w=q.w;
+  for(let y=0;y<q.h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,l=(y*w+Math.max(0,x-d))*4,r=(y*w+Math.min(w-1,x+d))*4;o[i]=src[l];o[i+2]=src[r+2];o[i+3]=Math.max(src[i+3],src[l+3],src[r+3]);}
+  sc.putImageData(im,q.x0,q.y0);}
+function rnd(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>8)/16777216;};}
+function texPattern(sc,kind){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256),r=rnd(9);
+  if(kind==='canvas'){for(let y=0;y<256;y++)for(let x=0;x<256;x++){const v=128+((x%4<2)?14:-14)+((y%4<2)?14:-14)+(r()-.5)*40,i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);}
+  else{const sm=document.createElement('canvas');sm.width=sm.height=kind==='grunge'?32:96;const sg=sm.getContext('2d'),si=sg.createImageData(sm.width,sm.width);for(let i=0;i<si.data.length;i+=4){const v=r()*255;si.data[i]=si.data[i+1]=si.data[i+2]=v;si.data[i+3]=255;}sg.putImageData(si,0,0);g.imageSmoothingEnabled=true;g.drawImage(sm,0,0,256,256);
+    const f2=g.getImageData(0,0,256,256);for(let i=0;i<f2.data.length;i+=4){const v=f2.data[i]*.7+r()*76;f2.data[i]=f2.data[i+1]=f2.data[i+2]=v;}g.putImageData(f2,0,0);}
+  return sc.createPattern(c,'repeat');}
+function spatial(sc,f,L,s,W,H){
+  const q=rect(L,s,W,H);if(q.w<2||q.h<2)return;const cx=L.x*s,cy=L.y*s,m=Math.min(q.w,q.h);
+  if(f.motion||f.radial){T1=cv(T1,W,H);const t=T1.getContext('2d');t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,W,H);t.drawImage(sc.canvas,0,0);const n=14;
+    if(f.motion){const len=f.motion/100*m*.35,an=(f.motionAngle||0)*Math.PI/180,dx=Math.cos(an),dy=Math.sin(an);sc.save();sc.setTransform(1,0,0,1,0,0);sc.clearRect(q.x0,q.y0,q.w,q.h);for(let i=0;i<n;i++){const k=(i/(n-1)-.5)*len;sc.globalAlpha=1/(i+1);sc.drawImage(T1,q.x0,q.y0,q.w,q.h,q.x0+dx*k,q.y0+dy*k,q.w,q.h);}sc.restore();}
+    if(f.radial){const amt=f.radial/100*.3;sc.save();sc.setTransform(1,0,0,1,0,0);sc.clearRect(q.x0,q.y0,q.w,q.h);for(let i=0;i<n;i++){const k=1+(i/(n-1)-.5)*amt;sc.globalAlpha=1/(i+1);sc.setTransform(k,0,0,k,cx-cx*k,cy-cy*k);sc.drawImage(T1,q.x0,q.y0,q.w,q.h,q.x0,q.y0,q.w,q.h);}sc.restore();}}
+  if(f.chroma)chromaShift(sc,q,Math.max(1,Math.round(f.chroma*s)));
+  if(f.glitch){T1=cv(T1,W,H);const t=T1.getContext('2d');t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,W,H);t.drawImage(sc.canvas,0,0);const r=rnd(77),n=3+Math.round(f.glitch/8);sc.save();sc.setTransform(1,0,0,1,0,0);
+    for(let i=0;i<n;i++){const sy=q.y0+Math.floor(r()*q.h*.9),sh=Math.max(2,Math.floor(r()*q.h*.1)),dx=(r()-.5)*f.glitch/100*q.w*.25;sc.clearRect(q.x0,sy,q.w,sh);sc.drawImage(T1,q.x0,sy,q.w,sh,q.x0+dx,sy,q.w,sh);}sc.restore();chromaShift(sc,q,Math.max(1,Math.round(f.glitch/100*7*s)));}
+  if(f.texture){const pat=texPattern(sc,f.textureKind||'paper');over(sc,q,W,H,g=>{g.fillStyle=pat;g.fillRect(q.x0,q.y0,q.w,q.h);},f.texture/100*.85,'overlay');}
+  if(f.leak){const hue=f.leakHue==null?20:f.leakHue,a=f.leak/100;over(sc,q,W,H,g=>{let gr=g.createLinearGradient(q.x0,q.y0,q.x0+q.w*.55,q.y0+q.h*.35);gr.addColorStop(0,'hsla('+hue+',100%,58%,.95)');gr.addColorStop(.5,'hsla('+(hue+28)+',100%,60%,.45)');gr.addColorStop(1,'hsla('+(hue+50)+',100%,60%,0)');g.fillStyle=gr;g.fillRect(q.x0,q.y0,q.w,q.h);
+    gr=g.createRadialGradient(q.x0+q.w,q.y0+q.h,0,q.x0+q.w,q.y0+q.h,m*.8);gr.addColorStop(0,'hsla('+(hue+300)+',100%,60%,.6)');gr.addColorStop(1,'hsla('+(hue+300)+',100%,60%,0)');g.fillStyle=gr;g.fillRect(q.x0,q.y0,q.w,q.h);},a,'screen');}
+  if(f.flare){const fx=q.x0+q.w*((f.flareX==null?70:f.flareX)/100),fy=q.y0+q.h*((f.flareY==null?30:f.flareY)/100),a=f.flare/100,mx=q.x0+q.w/2,my=q.y0+q.h/2;
+    over(sc,q,W,H,g=>{let gr=g.createRadialGradient(fx,fy,0,fx,fy,m*.32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,236,190,.7)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.fillRect(q.x0,q.y0,q.w,q.h);
+      g.save();g.translate(fx,fy);g.scale(1,.05);gr=g.createRadialGradient(0,0,0,0,0,q.w*.7);gr.addColorStop(0,'rgba(255,240,210,.9)');gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,q.w*.7,0,7);g.fill();g.restore();
+      [[.35,.05,'rgba(255,120,80,.35)'],[.6,.08,'rgba(120,200,255,.3)'],[.9,.04,'rgba(255,255,160,.35)'],[1.25,.11,'rgba(180,120,255,.25)']].forEach(c=>{const x=fx+(mx-fx)*c[0]*2,y=fy+(my-fy)*c[0]*2,rr=m*c[1];g.fillStyle=c[2];g.beginPath();g.arc(x,y,rr,0,7);g.fill();});},Math.min(1,a*1.1),'screen');}
+  if(f.bokeh){const im=sc.getImageData(q.x0,q.y0,q.w,q.h),d=im.data,st=Math.max(6,Math.round(q.w/36)),rr=f.bokeh/100*m*.05+4;const pts=[];
+    for(let y=0;y<q.h;y+=st)for(let x=0;x<q.w;x+=st){const i=(y*q.w+x)*4;if(d[i+3]>200&&(d[i]*.299+d[i+1]*.587+d[i+2]*.114)>190)pts.push([x+q.x0,y+q.y0,d[i],d[i+1],d[i+2]]);}
+    over(sc,q,W,H,g=>{pts.slice(0,260).forEach(p=>{g.fillStyle='rgba('+p[2]+','+p[3]+','+p[4]+',.38)';g.beginPath();g.arc(p[0],p[1],rr,0,7);g.fill();g.strokeStyle='rgba('+p[2]+','+p[3]+','+p[4]+',.5)';g.lineWidth=1;g.stroke();});},.9,'screen');}
+}
 PW.fxWrap=function(ctx,canvas,d,L,o,drawOne){
   const W=canvas.width,H=canvas.height,s=W/d.w,f=L.fx||{};
   A=cv(A,W,H);const a=A.getContext('2d');a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,W,H);a.setTransform(s,0,0,s,0,0);
@@ -126,6 +170,7 @@ PW.fxWrap=function(ctx,canvas,d,L,o,drawOne){
   if(fs&&'filter' in a){B=cv(B,W,H);const b=B.getContext('2d');b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,W,H);b.filter=fs;b.drawImage(A,0,0);b.filter='none';src=B;}
   const sc=src.getContext('2d');
   pixels(sc,f,L,s,W,H);
+  spatial(sc,f,L,s,W,H);
   if(L.mask&&L.mask.on)maskIt(sc,L,s,W,H);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   if(f.glow){const q=rect(L,s,W,H);G=cv(G,W,H);const g=G.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.filter='blur('+(Math.max(4,Math.min(W,H)*.012*(1+f.glow/40))).toFixed(1)+'px) brightness(1.35)';g.drawImage(src,0,0);g.filter='none';

@@ -1,7 +1,7 @@
 /* Editing tools: crop, select, brush, eraser, text, shapes, retouch and remove. Uses the PW.E API from editor.js */
 (function(){
 const PW=window.PW,E=PW.E,T=E.tools,O=E.opt,$=PW.$;
-Object.assign(O,{size:40,hard:60,alpha:100,color:'#ff3b6b',esize:60,ehard:60,ealpha:100,rmode:'heal',rsize:50,rstr:60,ar:'free',shape:'rect',sfill:'#FFC107'});
+Object.assign(O,{size:40,hard:60,alpha:100,color:'#ff3b6b',esize:60,ehard:60,ealpha:100,rmode:'heal',rsize:50,rstr:60,spm:'sat',psize:4,phard:100,palpha:100,asize:80,ahard:0,aalpha:25,btol:32,bop:100,gkind:'linear',gcol2:'#1E90FF',gop:100,gfade:'0',ar:'free',shape:'rect',sfill:'#FFC107'});
 const rgb=h=>{h=(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255];};
 const row=(l,h)=>`<div class="row" style="display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;margin:6px 0"><label style="font-size:.78rem;font-weight:600;color:var(--muted)">${l}</label><div>${h}</div></div>`;
 const sl=(k,l,a,b,s)=>row(l,`<input type="range" data-o="${k}" min="${a}" max="${b}" step="${s||1}" style="width:100%;accent-color:var(--brand)">`);
@@ -20,10 +20,10 @@ function along(a,b,step,fn){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),n=Ma
 const cursor=(c,U,r,col)=>{if(!hv)return;c.save();c.lineWidth=1.5*U;c.strokeStyle='#fff';c.beginPath();c.arc(hv.x,hv.y,r,0,7);c.stroke();c.strokeStyle='#000';c.lineWidth=.8*U;c.beginPath();c.arc(hv.x,hv.y,r+1.5*U,0,7);c.stroke();c.restore();};
 
 /* ---------- brush & eraser ---------- */
-function paintTool(erase){
-  let st=null;const K=erase?{s:'esize',h:'ehard',a:'ealpha'}:{s:'size',h:'hard',a:'alpha'};
+function paintTool(erase,KK,title,hint,noHard){
+  let st=null;const K=KK||(erase?{s:'esize',h:'ehard',a:'ealpha'}:{s:'size',h:'hard',a:'alpha'});title=title||(erase?'Eraser':'Brush');
   return{
-    opts:()=>`<h4>${erase?'Eraser':'Brush'}</h4>${sl(K.s,'Size',2,400)}${sl(K.h,'Hardness',0,100)}${sl(K.a,'Opacity',5,100)}${erase?'':row('Colour','<input type="color" data-o="color" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px">')}<p class="hint">[ and ] change the size. ${erase?'Erases pixels of the selected picture.':'Paints on the selected picture, or a new paint layer.'}</p>`,
+    opts:()=>`<h4>${title}</h4>${sl(K.s,'Size',1,400)}${noHard?'':sl(K.h,'Hardness',0,100)}${sl(K.a,K.a==='aalpha'?'Flow':'Opacity',2,100)}${erase?'':row('Colour','<input type="color" data-o="color" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px">')}<p class="hint">[ and ] change the size. ${hint||(erase?'Erases pixels of the selected picture.':'Paints on the selected picture, or a new paint layer.')}</p>`,
     down(e,p){const L=erase?imgTarget(false):imgTarget(true);if(!L)return true;const bm=E.bm(L);if(!bm)return true;
       const c=bm.getContext('2d');c.save();clipSel(c,L);st={L,bm,c,last:null};this.paint(p);return true;},
     paint(p){const{L,c}=st,q=toBm(L,p),r=O[K.s]/2*q.k,a=O[K.a]/100,pa=1-Math.pow(1-a,.25);
@@ -36,10 +36,13 @@ function paintTool(erase){
   };
 }
 T.brush=paintTool(false);T.eraser=paintTool(true);
+T.pencil=paintTool(false,{s:'psize',h:'phard',a:'palpha'},'Pencil','Hard-edged lines for pixel-precise drawing.',true);
+T.airbrush=paintTool(false,{s:'asize',h:'ahard',a:'aalpha'},'Airbrush','Soft spray. Low flow builds up gradually, so paint over the same area again for more colour.');
 
 /* ---------- retouch / remove ---------- */
-const RM={heal:'Spot heal',clone:'Clone',smooth:'Skin smoothing',redeye:'Red eye',liquify:'Liquify',magic:'Magic eraser',objrem:'Object remover'};
-const RH={heal:'Paint over a blemish or spot, then release.',clone:'Alt-click to set the source, then paint over the area to copy.',smooth:'Paint over skin to soften it.',redeye:'Click on a red eye.',liquify:'Drag to push pixels around.',magic:'Click an area to erase similar colours.',objrem:'Paint over the object, then release.'};
+const RM={heal:'Spot heal',clone:'Clone',smooth:'Skin smoothing',redeye:'Red eye',liquify:'Liquify',magic:'Magic eraser',objrem:'Object remover',dodge:'Dodge',burn:'Burn',sponge:'Sponge',smudge:'Smudge',whiten:'Teeth whitening',eyes:'Eye enhance'};
+const PX={dodge:1,burn:1,sponge:1,whiten:1,eyes:1,smudge:1};
+const RH={heal:'Paint over a blemish or spot, then release.',clone:'Alt-click to set the source, then paint over the area to copy.',smooth:'Paint over skin to soften it.',redeye:'Click on a red eye.',liquify:'Drag to push pixels around.',magic:'Click an area to erase similar colours.',objrem:'Paint over the object, then release.',dodge:'Paint to lighten shadows and midtones.',burn:'Paint to darken and add depth.',sponge:'Paint to make colours stronger or duller. Choose below.',smudge:'Drag to smear colours along your stroke.',whiten:'Paint over teeth to remove yellow and brighten them.',eyes:'Paint over eyes to add sparkle, contrast and colour.'};
 function flood(img,sx,sy,tol){const w=img.width,h=img.height,d=img.data,vis=new Uint8Array(w*h),i0=(sy*w+sx)*4,r0=d[i0],g0=d[i0+1],b0=d[i0+2],t=d[i0+3]===0,st=[sy*w+sx];vis[st[0]]=1;
   while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;
     for(let n=0;n<4;n++){const q=n===0?(x>0?p-1:-1):n===1?(x<w-1?p+1:-1):n===2?(y>0?p-w:-1):(y<h-1?p+w:-1);if(q<0||vis[q])continue;const k=q*4;
@@ -74,10 +77,24 @@ function patch(dst,srcC,x,y,sx,sy,r,a,hard){const d=Math.ceil(r*2);if(!tmp||tmp.
   const t=tmp.getContext('2d');t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='source-over';t.clearRect(0,0,tmp.width,tmp.height);t.drawImage(srcC,sx-r,sy-r,d,d,0,0,d,d);
   t.globalCompositeOperation='destination-in';const g=t.createRadialGradient(r,r,r*hard,r,r,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');t.fillStyle=g;t.fillRect(0,0,d,d);
   dst.save();dst.globalAlpha=a;dst.drawImage(tmp,0,0,d,d,x-r,y-r,d,d);dst.restore();}
+let pxc=null;
+function pixOp(c,q,r,m,str,spm){
+  const W=c.canvas.width,H=c.canvas.height,x0=Math.max(0,Math.floor(q.x-r)),y0=Math.max(0,Math.floor(q.y-r)),x1=Math.min(W,Math.ceil(q.x+r)),y1=Math.min(H,Math.ceil(q.y+r)),w=x1-x0,h=y1-y0;if(w<1||h<1)return;
+  const im=c.getImageData(x0,y0,w,h),d=im.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dd=Math.hypot(x0+i-q.x,y0+j-q.y);if(dd>=r)continue;const k=(j*w+i)*4;if(!d[k+3])continue;const f=Math.pow(1-dd/r,1.5)*str;let R=d[k],G=d[k+1],B=d[k+2];const g=.299*R+.587*G+.114*B;
+    if(m==='dodge'){const t=f*.5;R+=(255-R)*t;G+=(255-G)*t;B+=(255-B)*t;}
+    else if(m==='burn'){const t=1-f*.5;R*=t;G*=t;B*=t;}
+    else if(m==='sponge'){const t=1+(spm==='desat'?-1:1)*f*.8;R=g+(R-g)*t;G=g+(G-g)*t;B=g+(B-g)*t;}
+    else if(m==='whiten'){if(g>90&&R>=B+10){const t=1-f*.8;R=g+(R-g)*t;G=g+(G-g)*t;B=g+(B-g)*t;const b=f*28;R+=b;G+=b;B+=b;}}
+    else if(m==='eyes'){const t=1+f*.5;R=g+(R-g)*t;G=g+(G-g)*t;B=g+(B-g)*t;const c2=1+f*.35;R=(R-128)*c2+128+f*12;G=(G-128)*c2+128+f*12;B=(B-128)*c2+128+f*12;}
+    d[k]=R<0?0:R>255?255:R;d[k+1]=G<0?0:G>255?255:G;d[k+2]=B<0?0:B>255?255:B;}
+  if(!pxc)pxc=document.createElement('canvas');pxc.width=w;pxc.height=h;pxc.getContext('2d').putImageData(im,0,0);
+  c.clearRect(x0,y0,w,h);c.drawImage(pxc,x0,y0);
+}
 T.retouch={
   st:null,
   opts(){const m=O.rmode,btn=Object.keys(RM).map(k=>`<button type="button" data-mode="${k}" class="${k===m?'on':''}">${RM[k]}</button>`).join('');
-    return `<h4>Retouch</h4><div class="seg" style="margin-bottom:6px">${btn}</div>${m==='magic'?sl('mtol','Tolerance',2,120):sl('rsize','Size',6,300)}${m==='smooth'||m==='clone'||m==='liquify'?sl('rstr','Strength',5,100):''}<p class="hint">${RH[m]}</p>`;},
+    return `<h4>Retouch</h4><div class="seg" style="margin-bottom:6px">${btn}</div>${m==='magic'?sl('mtol','Tolerance',2,120):sl('rsize','Size',6,300)}${m==='smooth'||m==='clone'||m==='liquify'||PX[m]?sl('rstr','Strength',5,100):''}${m==='sponge'?row('Mode','<select data-o="spm" style="width:100%;padding:7px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="sat">Saturate</option><option value="desat">Desaturate</option></select>'):''}<p class="hint">${RH[m]}</p>`;},
   bind(root){root.onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;O.rmode=b.dataset.mode;E.setTool('retouch');};},
   start(){const L=E.getSel();if(!L||L.type!=='image')E.status('Select a picture layer, then paint on it.');},
   down(e,p){
@@ -87,19 +104,25 @@ T.retouch={
       for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(Math.hypot(x0+i-q.x,y0+j-q.y)<=r){const k=(j*w+i)*4,R=d[k],G=d[k+1],B=d[k+2];if(R>70&&R>G*1.35&&R>B*1.35){const t=(G+B)/2*.8;d[k]=t;}}
       c.putImageData(im,x0,y0);E.flush(L);E.draw();return true;}
     if(m==='clone'&&(e.altKey||!O.cloneSrc||O.cloneSrc.id!==L.id)){O.cloneSrc={x:p.x,y:p.y,id:L.id};PW.toast('Source set. Now paint where you want to copy to.');return true;}
+    if(PX[m]){this.st={L,bm,c,m,last:q,r,pix:true};c.save();clipSel(c,L);
+      if(m==='smudge'){const d=Math.max(4,Math.ceil(r*2)),cv=document.createElement('canvas');cv.width=cv.height=d;cv.getContext('2d').drawImage(bm,q.x-r,q.y-r,d,d,0,0,d,d);this.st.carry=cv;}
+      else this.px(q);return true;}
     this.st={L,bm,c,m,last:q,pts:[q],snap:null,off:null,r};
     if(m==='clone'||m==='smooth'){const s=document.createElement('canvas');s.width=bm.width;s.height=bm.height;const sc=s.getContext('2d');
       if(m==='smooth'){sc.filter='blur('+Math.max(2,r*.3).toFixed(1)+'px)';}sc.drawImage(bm,0,0);sc.filter='none';this.st.snap=s;
       if(m==='clone'){const qs=toBm(L,O.cloneSrc);this.st.off={x:qs.x-q.x,y:qs.y-q.y};}
       c.save();clipSel(c,L);this.stampSt(q);}
     return true;},
+  px(q){const s=this.st;pixOp(s.c,q,s.r,s.m,Math.min(1,O.rstr/100*.45),O.spm);E.draw();},
+  smudgeAt(q){const s=this.st,cv=s.carry,d=cv.width,a=Math.min(.95,.25+O.rstr/100*.7);patch(s.c,cv,q.x,q.y,d/2,d/2,s.r,a,.2);const cc=cv.getContext('2d');cc.globalAlpha=1-Math.min(.9,O.rstr/100*.8);cc.drawImage(s.bm,q.x-s.r,q.y-s.r,d,d,0,0,d,d);cc.globalAlpha=1;E.draw();},
   stampSt(q){const s=this.st,a=O.rstr/100,pa=1-Math.pow(1-a,.3);patch(s.c,s.snap,q.x,q.y,q.x+(s.off?s.off.x:0),q.y+(s.off?s.off.y:0),s.r,pa,.35);E.draw();},
   move(e,p){hv=p;const s=this.st;if(!s)return;const q=toBm(s.L,p);
+    if(s.pix){along(s.last,q,Math.max(1,s.r*.25),(x,y)=>s.m==='smudge'?this.smudgeAt({x,y}):this.px({x,y}));s.last=q;return;}
     if(s.m==='liquify'){liquify(s.bm,q,q.x-s.last.x,q.y-s.last.y,s.r,Math.min(1.4,O.rstr/60));s.last=q;E.draw();return;}
     if(s.m==='clone'||s.m==='smooth'){along(s.last,q,Math.max(1,s.r*.2),(x,y)=>this.stampSt({x,y}));s.last=q;return;}
     along(s.last,q,Math.max(1,s.r*.3),(x,y)=>s.pts.push({x,y}));s.last=q;this.pv=p;},
   up(){const s=this.st;this.st=null;if(!s)return;
-    if(s.m==='clone'||s.m==='smooth')s.c.restore();
+    if(s.pix||s.m==='clone'||s.m==='smooth')s.c.restore();
     else if(s.m==='heal'||s.m==='objrem'){inpaint(s.bm,s.pts,s.r);}
     E.flush(s.L);E.draw();E.renderLayers();},
   hover(p){hv=p;},leave(){hv=null;},stop(){hv=null;this.st=null;},
@@ -166,5 +189,43 @@ T.shape={
     else{const w=Math.abs(dx),h=Math.abs(dy),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;L=PW.newShape(O.shape==='circle'?'circle':'rect',{x:cx,y:cy,w,h,radius:O.shape==='round'?Math.min(w,h)*.2:0,fill:O.sfill});}
     E.addLayer(L,false);E.setTool('move');},
   draw(c,U){if(!sh)return;c.save();c.strokeStyle='#1E90FF';c.lineWidth=2*U;c.setLineDash([8*U,6*U]);if(O.shape==='line'){c.beginPath();c.moveTo(sh.a.x,sh.a.y);c.lineTo(sh.b.x,sh.b.y);c.stroke();}else if(O.shape==='circle'){c.beginPath();c.ellipse((sh.a.x+sh.b.x)/2,(sh.a.y+sh.b.y)/2,Math.abs(sh.b.x-sh.a.x)/2,Math.abs(sh.b.y-sh.a.y)/2,0,0,7);c.stroke();}else c.strokeRect(Math.min(sh.a.x,sh.b.x),Math.min(sh.a.y,sh.b.y),Math.abs(sh.b.x-sh.a.x),Math.abs(sh.b.y-sh.a.y));c.restore();}
+};
+
+/* ---------- paint bucket ---------- */
+T.bucket={
+  opts:()=>`<h4>Paint bucket</h4>${row('Colour','<input type="color" data-o="color" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px">')}${sl('btol','Tolerance',0,120)}${sl('bop','Opacity',5,100)}<p class="hint">Click an area of the selected picture to fill similar colours with your colour.</p>`,
+  down(e,p){const L=imgTarget(false);if(!L)return true;const bm=E.bm(L);if(!bm)return true;const q=toBm(L,p),x=Math.round(q.x),y=Math.round(q.y);if(x<0||y<0||x>=bm.width||y>=bm.height)return true;
+    const c=bm.getContext('2d'),im=c.getImageData(0,0,bm.width,bm.height),v=flood(im,x,y,O.btol),d=im.data,col=rgb(O.color),a=O.bop/100,W=bm.width,H=bm.height;let n=0;
+    const mask=document.createElement('canvas');mask.width=W;mask.height=H;const mc=mask.getContext('2d'),mi=mc.createImageData(W,H);
+    for(let i=0;i<v.length;i++)if(v[i]){const k=i*4;mi.data[k]=col[0];mi.data[k+1]=col[1];mi.data[k+2]=col[2];mi.data[k+3]=255;n++;}
+    if(!n)return true;mc.putImageData(mi,0,0);
+    /* grow by one pixel so anti-aliased edges are covered */
+    const g=document.createElement('canvas');g.width=W;g.height=H;const gc=g.getContext('2d');for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])gc.drawImage(mask,dx,dy);
+    c.save();clipSel(c,L);c.globalAlpha=a;c.drawImage(g,0,0);c.restore();E.flush(L);E.draw();return true;}
+};
+
+/* ---------- gradient ---------- */
+let gr=null;
+T.gradient={
+  opts:()=>`<h4>Gradient</h4>${row('Start','<input type="color" data-o="color" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px">')}${row('End','<input type="color" data-o="gcol2" style="width:100%;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px">')}${row('Style','<select data-o="gkind" style="width:100%;padding:7px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="linear">Linear</option><option value="radial">Radial</option></select>')}${row('Fade out','<select data-o="gfade" style="width:100%;padding:7px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="0">Two colours</option><option value="1">Start colour to clear</option></select>')}${sl('gop','Opacity',5,100)}<p class="hint">Drag on the canvas from where the gradient starts to where it ends. It paints on the selected picture, or on a new paint layer.</p>`,
+  down(e,p){gr={a:p,b:p};return true;},move(e,p){if(gr)gr.b=p;},
+  up(){if(!gr)return;const a=gr.a,b=gr.b;gr=null;if(Math.hypot(b.x-a.x,b.y-a.y)<6)return;const L=imgTarget(true);if(!L)return;const bm=E.bm(L);if(!bm)return;
+    const c=bm.getContext('2d'),qa=toBm(L,a),qb=toBm(L,b),c1=rgb(O.color),c2=rgb(O.gcol2),fade=O.gfade==='1';
+    const g=O.gkind==='radial'?c.createRadialGradient(qa.x,qa.y,0,qa.x,qa.y,Math.hypot(qb.x-qa.x,qb.y-qa.y)):c.createLinearGradient(qa.x,qa.y,qb.x,qb.y);
+    g.addColorStop(0,`rgb(${c1})`);g.addColorStop(1,fade?`rgba(${c1[0]},${c1[1]},${c1[2]},0)`:`rgb(${c2})`);
+    c.save();clipSel(c,L);c.globalAlpha=O.gop/100;c.fillStyle=g;c.fillRect(0,0,bm.width,bm.height);c.restore();E.flush(L);E.draw();E.renderLayers();},
+  draw(c,U){if(!gr)return;c.save();c.strokeStyle='#fff';c.lineWidth=2*U;c.beginPath();c.moveTo(gr.a.x,gr.a.y);c.lineTo(gr.b.x,gr.b.y);c.stroke();c.fillStyle=O.color;c.strokeStyle='#000';c.lineWidth=1.5*U;c.beginPath();c.arc(gr.a.x,gr.a.y,7*U,0,7);c.fill();c.stroke();c.fillStyle=O.gcol2;c.beginPath();c.arc(gr.b.x,gr.b.y,7*U,0,7);c.fill();c.stroke();c.restore();},
+  stop(){gr=null;}
+};
+
+/* ---------- colour picker ---------- */
+T.picker={
+  opts:()=>`<h4>Colour picker</h4><div id="pkSw" style="height:46px;border-radius:10px;border:1px solid var(--line);background:${O.color}"></div><p class="hint" id="pkHex" style="font-weight:700">${O.color}</p><p class="hint">Click anywhere on the design to pick that colour. It becomes the colour for Brush, Pencil, Airbrush, Bucket and Gradient. The code is copied too.</p>`,
+  down(e,p){const cv=document.getElementById('cv'),D=E.D;if(!cv||!D)return true;const x=Math.max(0,Math.min(cv.width-1,Math.round(p.x*cv.width/D.w))),y=Math.max(0,Math.min(cv.height-1,Math.round(p.y*cv.height/D.h)));
+    let px;try{px=cv.getContext('2d').getImageData(x,y,1,1).data;}catch(_){PW.toast('Could not read that colour');return true;}
+    if(!px[3]){PW.toast('That spot is transparent');return true;}
+    const hex='#'+[px[0],px[1],px[2]].map(v=>v.toString(16).padStart(2,'0')).join('');O.color=hex;
+    const sw=document.getElementById('pkSw'),hx=document.getElementById('pkHex');if(sw)sw.style.background=hex;if(hx)hx.textContent=hex.toUpperCase();
+    try{navigator.clipboard&&navigator.clipboard.writeText(hex.toUpperCase()).catch(()=>{});}catch(_){}PW.toast('Picked '+hex.toUpperCase());return true;}
 };
 })();
