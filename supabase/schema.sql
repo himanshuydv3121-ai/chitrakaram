@@ -191,3 +191,29 @@ create trigger templates_drop_likes after delete on public.templates for each ro
 -- Account deletion runs in the Edge Function supabase/functions/delete-account (service key stays on the server).
 revoke execute on function public.drop_template_likes() from public, anon, authenticated;
 revoke execute on function public.limit_member_templates() from public, anon, authenticated;
+
+-- 7. Shareable links (snapshot of a design, readable by anyone who has the link)
+create table if not exists public.design_shares (
+  token text primary key default replace(gen_random_uuid()::text,'-',''),
+  owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  design_id text,
+  name text not null default 'Untitled poster',
+  design jsonb not null,
+  thumb text,
+  created_at timestamptz not null default now(),
+  constraint share_size check (pg_column_size(design) < 4000000),
+  constraint share_thumb check (thumb is null or length(thumb) < 300000)
+);
+alter table public.design_shares enable row level security;
+drop policy if exists "shares read own" on public.design_shares;
+drop policy if exists "shares insert own" on public.design_shares;
+drop policy if exists "shares delete own" on public.design_shares;
+create policy "shares read own" on public.design_shares for select using (owner = auth.uid());
+create policy "shares insert own" on public.design_shares for insert with check (owner = auth.uid());
+create policy "shares delete own" on public.design_shares for delete using (owner = auth.uid());
+create or replace function public.get_shared_design(t text)
+returns table(name text, design jsonb, thumb text)
+language sql security definer set search_path = public as
+$$ select s.name, s.design, s.thumb from public.design_shares s where s.token = t $$;
+revoke execute on function public.get_shared_design(text) from public;
+grant execute on function public.get_shared_design(text) to anon, authenticated;
