@@ -67,6 +67,7 @@ const wrap=$('.cvwrap'),stageEl=$('#stage');
  el.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();const pos=E.toDesign(e),t=e.dataTransfer.getData('text/plain')||'';
   if(t.indexOf('ck:')===0){const[,k,id]=t.split(':');
     if(k==='shape')addShape(id,pos);else if(k==='sticker')addSticker(id,pos);
+    else if(k==='stock'&&E.stockAdd){Promise.resolve(E.stockAdd(id)).then(()=>placeSel(pos));}
     else if(k==='upload'){const u=E.uploads&&E.uploads[+id];if(u){E.addImage(u.src,u.w,u.h,false);placeSel(pos);}}
     return;}
   [...(e.dataTransfer.files||[])].forEach(f=>fileToImage(f,1600,(s,w,h)=>{E.addImage(s,w,h,false);placeSel(pos);}));});});

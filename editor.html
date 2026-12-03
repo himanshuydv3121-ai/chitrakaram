@@ -32,13 +32,21 @@
 </div>
 <div class="ed-tools" id="tools" role="toolbar" aria-label="Tools"></div>
 <div class="ed-lcol">
- <div class="ed-tabs" role="tablist"><button data-tab="uploads">Uploads</button><button data-tab="templates" class="on">Templates</button><button data-tab="text">Text</button><button data-tab="elements">Elements</button><button data-tab="shapes">Shapes</button><button data-tab="stickers">Stickers</button><button data-tab="frames">Frames</button><button data-tab="bg">Backgrounds</button><button data-tab="projects">Projects</button><button data-tab="edit">Edit</button></div>
+ <div class="ed-tabs" role="tablist"><button data-tab="uploads">Uploads</button><button data-tab="photos">Photos</button><button data-tab="templates" class="on">Templates</button><button data-tab="text">Text</button><button data-tab="elements">Elements</button><button data-tab="shapes">Shapes</button><button data-tab="stickers">Stickers</button><button data-tab="frames">Frames</button><button data-tab="bg">Backgrounds</button><button data-tab="projects">Projects</button><button data-tab="edit">Edit</button></div>
  <div class="ed-lpanels">
   <div data-panel="uploads">
    <button class="btn pri sm" id="upBtn" style="width:100%">Upload photos or logos</button>
    <div class="addgrid" style="margin-top:8px"><button class="btn sec sm" id="addImg">Add a picture</button><button class="btn sec sm" id="addBgImg">Photo as background</button></div>
    <p style="color:var(--muted);font-size:.8rem">Click or drag an upload onto the canvas. You can also drop picture files straight onto the canvas. Uploads stay in this session.</p>
    <div class="upgrid" id="upGrid"></div>
+  </div>
+  <div data-panel="photos">
+   <div style="display:flex;gap:6px"><input id="phQ" type="search" placeholder="Search free photos…" aria-label="Search free photos" style="flex:1;min-width:0"><button class="btn pri sm" id="phGo" type="button">Search</button></div>
+   <div class="seg" style="margin:8px 0"><button type="button" class="on" data-src="pexels">Pexels</button><button type="button" data-src="pixabay">Pixabay</button></div>
+   <p id="phMsg" style="color:var(--muted);font-size:.8rem;margin:0 0 8px"></p>
+   <div class="upgrid" id="phGrid"></div>
+   <p style="text-align:center"><button class="btn sec sm" id="phMore" type="button" hidden>Load more</button></p>
+   <p style="color:var(--muted);font-size:.75rem">Free to use. Photos come from Pexels and Pixabay. Click or drag one onto the canvas. Credit the photographer where you can.</p>
   </div>
   <div data-panel="templates">
    <div class="filters" style="margin-bottom:10px"><input id="tQ" type="search" placeholder="Search…" aria-label="Search templates" style="max-width:none"><select id="tCat" aria-label="Category"></select><select id="tLang" aria-label="Language"></select></div>
@@ -129,6 +137,6 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/fx.js"></script><script src="js/editor.js"></script><script src="js/tools.js"></script><script src="js/workspace.js"></script><script src="js/project.js"></script><script src="js/resize.js"></script><script src="js/registry.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/fx.js"></script><script src="js/editor.js"></script><script src="js/tools.js"></script><script src="js/workspace.js"></script><script src="js/project.js"></script><script src="js/resize.js"></script><script src="js/stock.js"></script><script src="js/registry.js"></script>
 <script src="js/cms.js"></script>
 </body></html>

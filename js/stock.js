@@ -1,0 +1,48 @@
+/* Free stock photos (Pexels + Pixabay). Searches go through the stock-search Edge Function,
+   so the API keys stay on the server. Chosen photos are copied into the design as local data,
+   so exports are never blocked by cross-origin rules. */
+(function(){
+const PW=window.PW,$=PW.$;
+function boot(){
+  const E=PW.E;if(!E||!E.D||!$('#phGrid')){setTimeout(boot,80);return;}
+  let src='pexels',page=1,q='',busy=false,items={};
+  const grid=$('#phGrid'),msg=$('#phMsg'),more=$('#phMore');
+  const url=()=>(PW.SUPABASE.url||'')+'/functions/v1/stock-search';
+  async function call(){
+    const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q,source:src,page})});
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+  }
+  async function load(reset){
+    if(busy)return;busy=true;if(reset){page=1;grid.innerHTML='';items={};}
+    msg.textContent='Searching…';more.hidden=true;
+    try{
+      const d=await call();
+      if(d.error==='not_configured'){msg.textContent=(src==='pexels'?'Pexels':'Pixabay')+' search is not switched on yet. Try the other source, or upload your own photo.';return;}
+      if(d.error){msg.textContent='Search is not working right now. Please try again in a moment.';return;}
+      if(!d.items.length&&page===1){msg.textContent='No photos found. Try another word.';return;}
+      d.items.forEach(it=>{items[it.id]=it;const b=document.createElement('button');b.type='button';b.draggable=true;b.title='Photo by '+it.by+' on '+it.source;b.setAttribute('aria-label','Add photo by '+it.by);
+        const i=document.createElement('img');i.src=it.thumb;i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>add(it,b);b.ondragstart=ev=>ev.dataTransfer.setData('text/plain','ck:stock:'+it.id);grid.appendChild(b);});
+      msg.textContent=(q?'Results for “'+q+'”':'Popular photos')+' from '+(src==='pexels'?'Pexels':'Pixabay');
+      more.hidden=d.items.length<24;
+    }catch(e){msg.textContent='Could not reach the photo service. Check your internet and try again.';}
+    finally{busy=false;}
+  }
+  async function add(it,btn,pos){
+    btn&&btn.classList.add('busy');PW.toast('Adding photo…');
+    try{
+      const r=await fetch(it.full,{mode:'cors'});if(!r.ok)throw new Error('http');
+      const bl=await r.blob(),im=await createImageBitmap(bl),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const data=c.toDataURL('image/jpeg',.9);E.addImage(data,c.width,c.height,false);
+      const L=E.getSel();if(L){L.credit=it.by+' / '+it.source;}
+    }catch(e){PW.toast('Could not load that photo. Try another one.');}
+    finally{btn&&btn.classList.remove('busy');}
+  }
+  E.stockAdd=id=>items[id]&&add(items[id]);
+  $('#phGo').onclick=()=>{q=$('#phQ').value.trim();load(true);};
+  $('#phQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#phGo').click();}});
+  more.onclick=()=>{page++;load(false);};
+  document.querySelectorAll('[data-panel=photos] [data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;document.querySelectorAll('[data-panel=photos] [data-src]').forEach(x=>x.classList.toggle('on',x===b));q=$('#phQ').value.trim();load(true);});
+  let first=true;document.querySelectorAll('.ed-tabs button').forEach(b=>{if(b.dataset.tab==='photos')b.addEventListener('click',()=>{if(first){first=false;load(true);}});});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

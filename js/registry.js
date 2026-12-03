@@ -60,7 +60,7 @@ add('stickers','Stickers and icons','Assets','75+ searchable stickers','working'
 add('frames','Frames and borders','Assets','Borders and photo frames','working','','Frames tab','','auto');
 add('bgs','Backgrounds','Assets','Solid, gradient and pattern backgrounds, transparent option','working','','Backgrounds tab','','auto');
 add('uploads','Uploads and drag and drop','Assets','Drop files onto the canvas or drag from the Uploads tab','working','','Uploads tab','','auto');
-add('stock','Stock photos (Pexels and Pixabay)','Assets','Search free photos, drop into the design','planned','Pexels API, Pixabay API','Photos tab','Edge Function proxy keeps API keys private','none');
+add('stock','Stock photos (Pexels and Pixabay)','Assets','Search free photos, click or drag into the design. Needs the two API keys saved as function secrets','working','Pexels API, Pixabay API','Photos tab','Edge Function stock-search (keys are secrets)','auto');
 add('stockvid','Stock video','Assets','Video layers are not supported yet','planned','','','','none');
 add('music','Music and audio','Assets','Needs a licensed audio source and audio export','skipped','','','','none');
 add('brandkit','Brand kit','Assets','Saved colours, fonts and logos','planned','','','Supabase','none');
