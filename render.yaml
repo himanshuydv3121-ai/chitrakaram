@@ -2,7 +2,7 @@
 # New + -> Blueprint -> connect your GitHub repo that contains this folder.
 services:
   - type: web
-    name: chitrakarm
+    name: chitrakaram
     runtime: static
     staticPublishPath: .
     pullRequestPreviewsEnabled: false

@@ -56,7 +56,7 @@ In Supabase open **Authentication -> Providers -> Email**.
 ## 7. Put the site online with Render
 1. Create a GitHub repository and upload everything in this folder.
 2. On render.com open **New -> Blueprint**, pick the repository. Render reads `render.yaml` and publishes it as a static site.
-3. Later, add your own domain in the Render dashboard under **Settings -> Custom Domains**, then update the domain in `sitemap.xml`, `robots.txt`, and the `canonical` and `og:` tags (search for `chitrakarm.in`).
+3. Later, add your own domain in the Render dashboard under **Settings -> Custom Domains**, then update the domain in `sitemap.xml`, `robots.txt`, and the `canonical` and `og:` tags (search for `chitrakaram.in`).
 
 ## 8. Check it works
 - Sign up, save a poster, open **My designs** on a different device or browser and log in. The poster should be there.
