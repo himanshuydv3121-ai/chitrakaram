@@ -130,6 +130,7 @@ function T(o){return PW.newText(o);}
 function S(type,o){return PW.newShape(type,o);}
 PW.buildTemplate=function(id){
   if(id.indexOf('m:')===0&&PW.MK)return PW.MK.build(id);
+  if(id.indexOf('k:')===0&&PW.CAR)return PW.CAR.build(id);
   if(id.indexOf('c:')===0){const r=PW.CUSTOM[id];if(!r)return PW.buildTemplate('birthday:en:0:0');const d=JSON.parse(JSON.stringify(r.design));d.id=PW.uid();d.name=r.name;d.layers.forEach(l=>{if(!l.id)l.id=PW.uid();});return d;}
   const[occ,lang,pi,li]=id.split(':');const p=PW.PALETTES[+pi],lay=+li,o=O.find(x=>x[0]===occ),L=PW.LANGS[lang],tx=o[3][lang];
   const oi=O.indexOf(o),hf=L.fonts[(oi+lay*3+(+pi))%L.fonts.length],sf=L.sub,lh=L.ind?1.38:1.15;
@@ -215,8 +216,10 @@ PW.adminTools=function(card,m,after){
 /* lazy thumbnail cards */
 const q=[];let busy=false;
 const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);q.push(e.target);pump();}}),{rootMargin:'250px'}):null;
+/* wait (up to 4s) for the pictures a template uses, so thumbnails are not drawn blank */
+PW.preloadImages=async function(d){const L=d.layers.filter(l=>l.type==='image'&&l.src&&!/^data:/.test(l.src));if(!L.length)return;const t0=Date.now();while(Date.now()-t0<4000&&L.some(l=>!PW.getImage(l.src)))await new Promise(r=>setTimeout(r,40));};
 async function pump(){if(busy)return;busy=true;
-  while(q.length){const b=q.shift();try{const d=PW.buildTemplate(b._id);await PW.ensureFonts(d);PW.renderDesign(b.firstChild,d);b.classList.add('ready');}catch(e){}await new Promise(r=>setTimeout(r,0));}
+  while(q.length){const b=q.shift();try{const d=PW.buildTemplate(b._id);await PW.ensureFonts(d);await PW.preloadImages(d);PW.renderDesign(b.firstChild,d);b.classList.add('ready');}catch(e){}await new Promise(r=>setTimeout(r,0));}
   busy=false;}
 PW.isWide=m=>!!(m.w&&m.h&&m.w/m.h>1.2);
 PW.addBuiltin=function(list){PW.BUILTIN=list;meta.length=0;list.forEach(m=>meta.push(m));};
