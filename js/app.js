@@ -44,7 +44,7 @@ PW.logoSVG=function(size){size=size||34;const i='pf'+(++_lg);
   const F='M50 97 C26 78 10 52 22 26 C30 9 44 5 50 5 C56 5 70 9 78 26 C90 52 74 78 50 97 Z';
   let bb='';for(let k=0;k<9;k++){const y=90-k*5.6,L=10+k*2.1;bb+=`<path d="M50 ${y} L${50-L} ${y-9}M50 ${y} L${50+L} ${y-9}"/>`;}
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${i}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14B8A6"/><stop offset=".55" stop-color="#0B6E8F"/><stop offset="1" stop-color="#1B2F7A"/></linearGradient><clipPath id="${i}c"><path d="${F}"/></clipPath></defs><g transform="rotate(12 50 50) translate(4 2) scale(.94)"><path d="${F}" fill="url(#${i}a)"/><g clip-path="url(#${i}c)" stroke="#9FF3E6" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round" fill="none">${bb}</g><path d="M50 98 L50 54" stroke="#F5B800" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="36" rx="18" ry="22" fill="#F5B800"/><ellipse cx="50" cy="36" rx="13.5" ry="17.5" fill="#1D4ED8"/><ellipse cx="50" cy="36" rx="8.5" ry="11.5" fill="#14B8A6"/><ellipse cx="50" cy="37" rx="4" ry="6" fill="#0F1B4D"/><circle cx="47.5" cy="32.5" r="1.7" fill="#fff" opacity=".85"/></g></svg>`;};
-const BRAND='<span class="bn">Chitrakaram</span><span class="bd" lang="hi">चित्रकर्म</span>';
+const BRAND='<span class="bn">Chitrakaram</span><span class="bd" lang="hi">चित्रकार्म</span>';
 
 const COLLAB='<span class="xmark" aria-hidden="true">×</span><img class="schoolmark" src="img/mblm-school-logo.webp" width="64" height="40" alt="MBLM School"><span class="byline">A MBLM School<br>product</span>';
 

@@ -1,4 +1,4 @@
-# Chitrakaram (चित्रकर्म)
+# Chitrakaram (चित्रकार्म)
 
 Free poster maker for every occasion, made in India. Thousands of templates, fonts in 30+ scripts, text effects, and an owner account for managing the site.
 
