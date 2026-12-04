@@ -69,18 +69,24 @@ function build(id){
 /* ---------- clothing stories (Canva art, 1080x1920) ---------- */
 const SH={on:false,color:'#000',blur:1,x:0,y:0};
 const ST=[{"n": "The New-Season Edit", "bg": "#e8dfd0", "t": [{"t": "[BRAND]", "x": 97, "y": 71, "w": 149, "h": 36, "f": "Montserrat", "s": 29, "c": "#402718", "a": "left"}, {"t": "THE\nNEW-\nSEASON\nEDIT", "x": 91, "y": 197, "w": 605, "h": 569, "f": "Playfair Display", "s": 148, "c": "#402718", "a": "left", "lh": 0.98}, {"t": "[OFFER]", "x": 97, "y": 811, "w": 140, "h": 36, "f": "Montserrat", "s": 29, "c": "#402718", "a": "left"}, {"t": "[SHOP NOW]", "x": 352, "y": 1639, "w": 365, "h": 57, "f": "Playfair Display", "s": 57, "c": "#ffffff", "a": "center"}]}, {"n": "Style, In Motion", "bg": "#0b0b0b", "t": [{"t": "[BRAND]", "x": 57, "y": 56, "w": 147, "h": 41, "f": "Montserrat", "s": 33, "c": "#ffffff", "a": "left"}, {"t": "STYLE,\nIN MOTION", "x": 233, "y": 71, "w": 467, "h": 463, "f": "Anton", "s": 200, "c": "#ffffff", "a": "left", "lh": 0.92}, {"t": "[BENEFIT]", "x": 239, "y": 509, "w": 183, "h": 45, "f": "Montserrat", "s": 37, "c": "#ffffff", "a": "left"}, {"t": "[SHOP NOW]", "x": 415, "y": 1804, "w": 241, "h": 45, "f": "Montserrat", "s": 37, "c": "#ffffff", "a": "center"}]}, {"n": "A Look to Remember", "bg": "#efe3d3", "t": [{"t": "[ B R A N D ]", "x": 427, "y": 79, "w": 211, "h": 49, "f": "Cormorant Garamond", "s": 41, "c": "#471115", "a": "center"}, {"t": "A LOOK TO\nREMEMBER", "x": 139, "y": 191, "w": 783, "h": 325, "f": "Cormorant Garamond", "s": 153, "c": "#471115", "a": "center", "lh": 0.95}, {"t": "[ O F F E R ]", "x": 421, "y": 1535, "w": 221, "h": 55, "f": "Cormorant Garamond", "s": 45, "c": "#e8ddc5", "a": "center"}, {"t": "[ S H O P  N O W ]", "x": 268, "y": 1660, "w": 528, "h": 83, "f": "Cormorant Garamond", "s": 69, "c": "#e8ddc5", "a": "center"}]}, {"n": "Color Your Season", "bg": "#3a1020", "t": [{"t": "[BRAND]", "x": 447, "y": 52, "w": 177, "h": 55, "f": "Poppins", "s": 39, "c": "#df9618", "a": "center"}, {"t": "COLOR\nYOUR\nSEASON", "x": 105, "y": 141, "w": 763, "h": 555, "f": "Abril Fatface", "s": 120, "c": "#f9f2dc", "a": "left", "lh": 0.98}, {"t": "[BENEFIT]", "x": 129, "y": 717, "w": 207, "h": 59, "f": "Poppins", "s": 41, "c": "#df9618", "a": "left"}, {"t": "[SHOP NOW]", "x": 352, "y": 1761, "w": 367, "h": 77, "f": "Poppins", "s": 56, "c": "#df9618", "a": "center"}]}, {"n": "Made for Everyday", "bg": "#ebe5da", "t": [{"t": "[ B R A N D ]", "x": 93, "y": 147, "w": 165, "h": 36, "f": "Montserrat", "s": 29, "c": "#373737", "a": "left"}, {"t": "MAD\nFOR\nEVERYDAY", "x": -152, "y": 522, "w": 815, "h": 353, "f": "Montserrat", "s": 107, "c": "#373737", "a": "center", "lh": 1.0, "r": -90}, {"t": "[ O F F E R ]", "x": 92, "y": 1323, "w": 109, "h": 25, "f": "Montserrat", "s": 21, "c": "#373737", "a": "left"}, {"t": "[SHOP NOW]", "x": 160, "y": 1495, "w": 252, "h": 40, "f": "Montserrat", "s": 33, "c": "#ffffff", "a": "center"}]}, {"n": "Just Landed", "bg": "#050b16", "t": [{"t": "[BRAND]", "x": 393, "y": 13, "w": 275, "h": 71, "f": "Montserrat", "s": 51, "c": "#ace900", "a": "center"}, {"t": "JUST\nLANDED", "x": 199, "y": 76, "w": 664, "h": 705, "f": "Anton", "s": 307, "c": "#ffffff", "a": "center", "lh": 0.9}, {"t": "[OFFER]", "x": 105, "y": 815, "w": 183, "h": 60, "f": "Montserrat", "s": 47, "c": "#ffffff", "a": "left"}, {"t": "[SHOP NOW]", "x": 301, "y": 1667, "w": 459, "h": 97, "f": "Montserrat", "s": 75, "c": "#000000", "a": "center"}]}];
-function buildStory(id){
-  const i=+id.split(':')[1].slice(1)-1,s=ST[i],layers=[];
-  layers.push({id:PW.uid(),type:'image',src:'img/stories/clothing-'+(i+1)+'.jpg',x:540,y:960,w:1080,h:1920,rot:0,opacity:1,radius:0,locked:true});
+const FK={'Oswald':.5,'Anton':.46,'Bebas Neue':.42,'Playfair Display':.58,'Cormorant Garamond':.46,'Cinzel':.7,'Poppins':.64,'Montserrat':.68,'Hind':.52,'Abril Fatface':.6};
+/* build a design from a spec: photo background (full + small thumbnail) and editable text layers */
+function fromSpec(s,img,timg,W,H){
+  const layers=[{id:PW.uid(),type:'image',src:img,tsrc:timg,x:W/2,y:H/2,w:W,h:H,rot:0,opacity:1,radius:0,locked:true}];
   s.t.forEach(o=>{
-    const f=MK.F[o.f]||{k:.64,b:0},str=f.up?o.t.toUpperCase():o.t,lines=str.split('\n'),mx=Math.max(...lines.map(x=>[...x].length));
-    const up=str===str.toUpperCase()&&/[A-Z]/.test(str),kk=f.k*(up&&!f.up?1.25:1);let size=Math.min(o.s,(o.w*.98-(o.ls||0)*mx)/(mx*kk));size=Math.max(14,Math.floor(size));
-    const lh=o.lh||1.1,h=lines.length*size*lh;
-    const ex=Math.round(o.w*.25),bw=o.w+ex,bx=(o.a==='center'?o.x-ex/2:o.x)+bw/2;layers.push(PW.newText({text:str,x:bx,y:o.y+o.h/2,w:bw,size:size,font:o.f,bold:!!f.b,color:o.c,align:o.a||'left',lh:lh,ls:o.ls||0,rot:o.r||0,shadow:SH,stroke:{on:false,color:'#000',width:2}}));
+    const fm=o.f,kk0=FK[fm]||.64,str=o.t,lines=str.split('\n'),mx=Math.max(...lines.map(x=>[...x].length));
+    const up=str===str.toUpperCase()&&/[A-Z]/.test(str),kk=kk0*(up&&fm!=='Anton'&&fm!=='Oswald'&&fm!=='Bebas Neue'?1.2:1);
+    let ow=o.w,oh=o.h;if(s.swap&&o.r){ow=o.h;oh=o.w;}
+    let size=Math.min(o.s*1.15,(ow*.99-(o.ls||0)*mx)/(mx*kk));size=Math.max(11,Math.floor(size));
+    const lh=o.lh||(o.pitch?Math.max(.8,Math.min(1.7,o.pitch/size)):1.1);
+    const ex=Math.round(ow*.25),bw=ow+ex,cxp=o.x+(s.swap&&o.r?o.w:ow)/2,cyp=o.y+(s.swap&&o.r?o.h:oh)/2;
+    const bx=(o.a==='center'?o.x-ex/2:o.x)+bw/2;
+    layers.push(PW.newText({text:str,x:o.r?cxp:bx,y:cyp,w:o.r?ow:bw,size:size,font:fm,bold:!!o.b,color:o.c,align:o.a||'left',lh:lh,ls:o.ls||0,rot:o.r||0,shadow:SH,stroke:{on:false,color:'#000',width:2}}));
   });
-  return{v:1,id:PW.uid(),name:s.n,w:1080,h:1920,bg:{c1:s.bg,c2:s.bg,angle:180,pattern:{kind:'none',color:'#ffffff',alpha:.1,scale:1}},layers:layers};
+  return{v:1,id:PW.uid(),name:s.n,w:W,h:H,bg:{c1:s.bg||'#ffffff',c2:s.bg||'#ffffff',angle:180,pattern:{kind:'none',color:'#ffffff',alpha:.1,scale:1}},layers:layers};
 }
-PW.CAR={build:id=>id.indexOf('k:s')===0?buildStory(id):build(id),count:CARS.length};
+function buildStory(id){const i=+id.split(':')[1].slice(1)-1;return fromSpec(ST[i],'img/stories/clothing-'+(i+1)+'.jpg','img/stories/clothing-'+(i+1)+'-t.jpg',1080,1920);}
+PW.CAR={build:id=>id.indexOf('k:s')===0?buildStory(id):(PW.CAR.ext&&PW.CAR.ext[id.split(':')[1][0]])?PW.CAR.ext[id.split(':')[1][0]](id):build(id),count:CARS.length,fromSpec:fromSpec,ext:{}};
 
 /* ---------- gallery entries ---------- */
 PW.CATEGORIES.push(['Carousels','📚'],['Fashion Stories','👗']);
