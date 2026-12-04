@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Online Photo Editor | Chitrakaram</title>
+<meta name="description" content="Edit a photo in your browser: auto enhance, crop, filters, retouch and background removal. Free, no watermark, your photo stays on your device.">
+<link rel="canonical" href="https://chitrakaram.vercel.app/photo.html">
+<meta name="theme-color" content="#F26A00">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="photo">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="hero photo"><div class="wrap" style="grid-template-columns:1fr">
+ <div style="max-width:860px;margin:auto;width:100%">
+  <span class="eyebrow"><i></i>Photo editor · free · your photo never leaves your device</span>
+  <h1>Edit a photo in seconds.</h1>
+  <p class="lead">Drop a photo to start. Fix the light, crop, add a filter, retouch skin, remove a background, then download.</p>
+  <div id="phStart">
+   <div class="dz" id="dz" tabindex="0" role="button" aria-label="Choose a photo to edit"><div class="dzi" aria-hidden="true">📷</div><h2>Drop a photo here</h2><p>or click to choose one · you can also paste with Ctrl V</p><button type="button" class="btn pri keep" id="pick">Choose a photo</button></div>
+   <input type="file" id="fi" accept="image/*" hidden>
+  </div>
+  <div id="phErr" class="errbox" role="alert" hidden></div>
+  <div id="phReady" hidden>
+   <div class="ph-prev"><img id="prev" alt="Your photo"><div>
+    <h2 style="margin:0 0 4px" id="pname">Your photo</h2><p id="pmeta" style="color:var(--muted);margin:0 0 6px"></p>
+    <p style="margin:6px 0">What would you like to do?</p>
+    <div class="qgrid">
+     <button class="qa" data-a="enhance"><span class="ti">✨</span><b>Auto enhance</b><small>Fix light and colour in one tap</small></button>
+     <button class="qa" data-a="crop"><span class="ti">✂️</span><b>Crop</b><small>Trim and straighten</small></button>
+     <button class="qa" data-a="resize"><span class="ti">📐</span><b>Resize</b><small>Pick a size or social format</small></button>
+     <button class="qa" data-a="filters"><span class="ti">🎞️</span><b>Filters</b><small>Looks with strength control</small></button>
+     <button class="qa" data-a="adjust"><span class="ti">🎚️</span><b>Adjust</b><small>Light, colour, curves, HSL</small></button>
+     <button class="qa" data-a="retouch"><span class="ti">🩹</span><b>Retouch</b><small>Heal, smooth, whiten, liquify</small></button>
+     <button class="qa" data-a="remove"><span class="ti">🧼</span><b>Remove background</b><small>Plain backgrounds, free</small></button>
+     <button class="qa" data-a=""><span class="ti">🧰</span><b>Open full editor</b><small>All tools, layers and text</small></button>
+    </div>
+    <button class="btn sec sm" id="other" type="button">Choose a different photo</button>
+   </div></div>
+  </div>
+ </div>
+</div></section>
+<section class="sec"><div class="wrap"><h2>More ways to work with photos</h2><div class="tcards">
+ <a class="tc" href="collage.html"><span class="ti">🧩</span><b>Collage maker</b><span>Put several photos in one layout.</span></a>
+ <a class="tc" href="batch.html"><span class="ti">🗂️</span><b>Batch edit</b><span>Same fix for many photos, download as a zip.</span></a>
+ <a class="tc" href="templates.html"><span class="ti">🪔</span><b>Poster templates</b><span>Over 30,000 to start from.</span></a>
+</div></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/fx.js"></script><script src="js/photo.js"></script>
+<script src="js/photo-page.js"></script>
+</body></html>

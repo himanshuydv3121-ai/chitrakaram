@@ -613,9 +613,10 @@ const _commit=commit;commit=function(){_commit();if(E.onChange)E.onChange();};
 /* ---------- init ---------- */
 async function init(){
   await PW.customReady;
-  let d=null,fromDraft=false;
+  let d=null,fromDraft=false,pendingAct='';
   try{
     if(P.get('d')){const r=await PW.db.get(P.get('d')),u=PW.auth.current();if(r&&u&&r.owner===u.email)d=r.design;}
+    else if(P.get('open')&&PW.takeStash){const o=await PW.takeStash();if(o&&o.design){d=o.design;pendingAct=o.action||'';}}
     else if(P.get('draft')){d=JSON.parse(sessionStorage.getItem('pw_draft'));sessionStorage.removeItem('pw_draft');fromDraft=!!d;}
     else if(P.get('tpl')&&PW.CUSTOM['c:'+P.get('tpl')]){const rr=PW.CUSTOM['c:'+P.get('tpl')],uu=PW.auth.current();if(uu&&(rr.created_by===uu.id||uu.admin))tplEditId=P.get('tpl');d=PW.buildTemplate('c:'+P.get('tpl'));}
     else if(P.get('t'))d=PW.buildTemplate(P.get('t'));
@@ -623,11 +624,14 @@ async function init(){
   if(!d)d=PW.buildTemplate('birthday:en:0:0');
   d.layers.forEach(l=>{if(!l.id)l.id=PW.uid();});if(!d.id)d.id=PW.uid();
   D=d;
-  const pr=PW.prefs();if(!P.get('d')&&!P.get('draft')&&!P.get('t')&&!P.get('tpl')){const z=String(pr.size||'').split('x').map(Number);if(z[0]>=50&&z[1]>=50&&(z[0]!==D.w||z[1]!==D.h))resizeTo(z[0],z[1],true);}
+  const pr=PW.prefs();if(!P.get('d')&&!P.get('draft')&&!P.get('open')&&!P.get('t')&&!P.get('tpl')){const z=String(pr.size||'').split('x').map(Number);if(z[0]>=50&&z[1]>=50&&(z[0]!==D.w||z[1]!==D.h))resizeTo(z[0],z[1],true);}
   if(pr.quality&&$('#expScale'))$('#expScale').value=pr.quality;if(pr.rulers===false)stage.classList.add('noruler');if(pr.grid)gridOn=true;
   setSizeSel();
   $('#dname').value=D.name||'';swatches();syncBg();buildGroups();tRender(true);setTab('templates');commit();fit();refresh();buildProps();setTool('move');
   if(fromDraft)PW.toast('Welcome! Your design is ready. Press Export.',4000);
+  if(pendingAct)setTimeout(()=>{const im=D.layers.find(l=>l.type==='image'||l.type==='slot');if(im){selId=im.id;selIds=new Set([im.id]);refresh();buildProps();}
+    const A={enhance:()=>E.autoEnhance&&E.autoEnhance(),filters:()=>{setTab('templates');gOpen('filters');},adjust:()=>gOpen('adjust'),retouch:()=>{setTool('retouch');gOpen('retouch');},crop:()=>setTool('crop'),remove:()=>gOpen('remove'),resize:()=>E.openCanvasSize&&E.openCanvasSize()};
+    if(A[pendingAct])A[pendingAct]();},350);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -86,7 +86,7 @@ PW.db=(function(){
 })();
 
 /* layout */
-const NAV=[['index.html','Home'],['templates.html','Templates'],['editor.html','Create poster'],['about.html','About'],['contact.html','Contact']];
+const NAV=[['index.html','Home'],['photo.html','Photo editor'],['collage.html','Collage'],['batch.html','Batch'],['templates.html','Posters'],['about.html','About'],['contact.html','Contact']];
 PW.mount=function(){
   const page=document.body.dataset.page||'';
   const hd=PW.$('#site-header');

@@ -21,10 +21,13 @@
 
 <section class="hero"><div class="wrap">
  <div>
-  <span class="eyebrow"><i></i>Free poster maker · made with MBLM School</span>
-  <h1 data-cms="index.1">Poster banao, kisi bhi mauke ke liye.</h1>
-  <p data-cms="index.2" class="lead">Thousands of free poster templates for Diwali, birthdays, weddings, sales and every occasion in between. Edit the text in 30+ scripts, then download or share on WhatsApp in seconds.</p>
-  <div class="cta"><a data-cms="index.23" class="btn pri" href="templates.html">Browse templates</a><a data-cms="index.24" class="btn sec" href="editor.html">Start from scratch</a></div>
+  <span class="eyebrow"><i></i>Free photo editor and poster maker · made with MBLM School</span>
+  <h1>Edit photos. Make posters. All free.</h1>
+  <p class="lead">Fix the light, crop, retouch and add filters to a photo, make a collage, edit many photos at once, or start from thousands of poster templates. It all runs in your browser and your photos stay on your device.</p>
+  <div class="dz" id="homeDz" tabindex="0" role="button" aria-label="Choose a photo to edit" style="padding:26px 18px;margin:6px 0 14px"><div class="dzi" aria-hidden="true">📷</div><h3 style="margin:.3em 0 .1em">Drop a photo here to start editing</h3><p>or click to choose · you can also paste with Ctrl V</p></div>
+  <input type="file" id="homeFi" accept="image/*" hidden>
+  <div id="homeErr" class="errbox" role="alert" hidden></div>
+  <div class="cta"><a class="btn pri" href="photo.html">Open photo editor</a><a class="btn sec" href="templates.html">Browse poster templates</a></div>
   <div class="chips" aria-label="Popular"><a data-cms="index.25" class="chip" href="templates.html?cat=Festivals">🪔 Diwali</a><a data-cms="index.26" class="chip" href="templates.html?cat=Celebrations">🎂 Birthday</a><a data-cms="index.27" class="chip" href="templates.html?cat=Business">🛍️ Sale</a><a data-cms="index.28" class="chip" href="templates.html?cat=Celebrations">💍 Wedding</a><a data-cms="index.29" class="chip" href="templates.html?cat=Festivals">🇮🇳 Independence Day</a></div>
  </div>
  <div class="mockwrap" aria-hidden="true"><div class="mock"><div class="mk-bar"><i></i><i></i><i></i><span>Ctrl K · search or add anything</span></div>
@@ -32,6 +35,17 @@
   <div class="mk-canvas" id="heroStack"></div>
   <div class="mk-props"><b>Properties</b>Size<div class="sl" style="--w:70%"></div>Opacity<div class="sl" style="--w:92%"></div>Glow<div class="sl" style="--w:45%"></div>Colour<div class="sw2"><i></i><i></i><i></i></div></div></div></div>
   <div class="mk-float f1" id="heroF1"></div><div class="mk-float f2" id="heroF2"></div></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+ <h2>Everything for your photos</h2><p class="sub">Simple tools for beginners, deep controls when you want them.</p>
+ <div class="tcards">
+  <a class="tc" href="photo.html"><span class="ti">📷</span><b>Photo editor</b><span>Auto enhance, crop, filters, curves, retouch and background removal.</span></a>
+  <a class="tc" href="collage.html"><span class="ti">🧩</span><b>Collage maker</b><span>16 layouts with spacing and rounded corners.</span></a>
+  <a class="tc" href="batch.html"><span class="ti">🗂️</span><b>Batch edit</b><span>One look for up to 100 photos, downloaded as a zip.</span></a>
+  <a class="tc" href="templates.html"><span class="ti">🪔</span><b>Poster templates</b><span>Over 30,000 designs for every occasion and language.</span></a>
+  <a class="tc" href="editor.html"><span class="ti">🎨</span><b>Blank canvas</b><span>Open the full editor with layers, text and effects.</span></a>
+ </div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -80,4 +94,6 @@
 <script src="js/config.js"></script><script src="js/backend.js"></script>
 <script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/carousels.js"></script><script src="js/stillform.js"></script>
 <script src="js/cms.js"></script>
+<script src="js/photo.js"></script><script>(function(){const z=document.getElementById('homeDz'),f=document.getElementById('homeFi'),e=document.getElementById('homeErr');if(!z||!window.PW||!PW.dropZone)return;
+PW.dropZone(z,f,async fs=>{e.hidden=true;try{await PW.openPhoto(fs[0],'');}catch(x){e.textContent=x.message;e.hidden=false;}},false);})();</script>
 </body></html>

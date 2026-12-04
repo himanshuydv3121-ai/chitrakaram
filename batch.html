@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Batch Photo Editor | Chitrakaram</title>
+<meta name="description" content="Edit many photos at once: one filter, resize, rename and download as a zip. Free, in your browser, originals untouched.">
+<link rel="canonical" href="https://chitrakaram.vercel.app/batch.html">
+<meta name="theme-color" content="#F26A00">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="batch">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="sec"><div class="wrap">
+ <h1 style="margin:0 0 6px">Batch photo editor</h1><p class="sub" style="margin:0 0 18px">Apply the same fix to many photos. Your originals are never changed. Everything happens on your device.</p>
+ <div class="tool-lay">
+  <div class="panelc">
+   <h3>Settings</h3>
+   <div class="chk"><input type="checkbox" id="auto"><label for="auto">Auto enhance each photo</label></div>
+   <div class="fld"><label for="pre">Filter</label><select id="pre"></select></div>
+   <div class="fld"><label for="pstr">Filter strength <span class="val" id="pstrv">100</span></label><div class="row2"><input type="range" id="pstr" min="0" max="100" value="100"></div></div>
+   <div class="fld"><label for="bri">Brightness <span class="val" id="briv">0</span></label><div class="row2"><input type="range" id="bri" min="-60" max="60" value="0"></div></div>
+   <div class="fld"><label for="con">Contrast <span class="val" id="conv">0</span></label><div class="row2"><input type="range" id="con" min="-60" max="60" value="0"></div></div>
+   <div class="fld"><label for="sat">Saturation <span class="val" id="satv">0</span></label><div class="row2"><input type="range" id="sat" min="-80" max="80" value="0"></div></div>
+   <div class="fld"><label for="shp">Sharpen <span class="val" id="shpv">0</span></label><div class="row2"><input type="range" id="shp" min="0" max="100" value="0"></div></div>
+   <h3 style="margin-top:14px">Size and output</h3>
+   <div class="fld"><label for="rs">Resize</label><select id="rs"><option value="0">Keep original size</option><option value="3000">Long side 3000 px</option><option value="2048">Long side 2048 px</option><option value="1600">Long side 1600 px</option><option value="1080">Long side 1080 px</option><option value="800">Long side 800 px</option></select></div>
+   <div class="fld"><label for="fmt">Format</label><select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+   <div class="fld" id="qwrap"><label for="qual">Quality <span class="val" id="qualv">90</span></label><div class="row2"><input type="range" id="qual" min="40" max="100" value="90"></div></div>
+   <div class="fld"><label for="nm">File name</label><input type="text" id="nm" value="{name}-edited" maxlength="60"><small style="color:var(--muted)">{name} = original name, {n} = number</small></div>
+   <div class="fld"><label for="wm">Watermark text (optional)</label><input type="text" id="wm" maxlength="40" placeholder="© Your name"></div>
+  </div>
+  <div>
+   <div class="dz" id="dz" tabindex="0" role="button" aria-label="Add photos"><div class="dzi" aria-hidden="true">🗂️</div><h3>Drop photos here</h3><p>or click to choose · up to 100 photos at a time</p></div>
+   <input type="file" id="fi" accept="image/*" multiple hidden>
+   <div id="bErr" class="errbox" role="alert" hidden></div>
+   <div class="bthumbs" id="bth"></div>
+   <div id="bbar" class="bar" hidden><i></i></div><p id="bmsg" style="color:var(--muted);margin:6px 0"></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="go" type="button" disabled>Process and download zip</button><button class="btn sec" id="clr" type="button" disabled>Clear all</button></div>
+  </div>
+ </div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/fx.js"></script><script src="js/photo.js"></script>
+<script src="js/resize.js"></script><script src="js/batch.js"></script>
+</body></html>

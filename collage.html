@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Photo Collage Maker | Chitrakaram</title>
+<meta name="description" content="Make a photo collage online with grid layouts, spacing and rounded corners. Free, no watermark. Photos stay on your device.">
+<link rel="canonical" href="https://chitrakaram.vercel.app/collage.html">
+<meta name="theme-color" content="#F26A00">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="collage">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+
+<section class="sec"><div class="wrap">
+ <h1 style="margin:0 0 6px">Collage maker</h1><p class="sub" style="margin:0 0 18px">Add photos, pick a layout, then fine-tune in the editor or download.</p>
+ <div class="tool-lay">
+  <div class="panelc">
+   <h3>1 · Photos</h3>
+   <div class="dz" id="dz" tabindex="0" role="button" aria-label="Add photos" style="padding:20px"><p><b>Drop photos here</b> or click to add</p></div>
+   <input type="file" id="fi" accept="image/*" multiple hidden>
+   <div class="cl-photos" id="plist"></div><div id="cErr" class="errbox" role="alert" hidden></div>
+   <h3 style="margin-top:16px">2 · Layout</h3><div class="lay-grid" id="lays" role="group" aria-label="Layouts"></div>
+   <h3 style="margin-top:16px">3 · Shape and style</h3>
+   <div class="fld"><label>Canvas</label><div class="seg2" id="sizes"></div></div>
+   <div class="fld"><label for="gap">Spacing <span class="val" id="gapv"></span></label><div class="row2"><input type="range" id="gap" min="0" max="60" value="12"></div></div>
+   <div class="fld"><label for="rad">Rounded corners <span class="val" id="radv"></span></label><div class="row2"><input type="range" id="rad" min="0" max="120" value="16"></div></div>
+   <div class="fld"><label for="bgc">Background colour</label><input type="color" id="bgc" value="#ffffff" style="width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:none"></div>
+  </div>
+  <div>
+   <div class="cl-stage"><canvas id="cv" width="540" height="675" aria-label="Collage preview"></canvas></div>
+   <p style="color:var(--muted);font-size:.85rem;margin:8px 0">Click a cell to replace its photo. Drag a photo onto a cell to put it there.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="toEd" type="button">Open in editor</button><button class="btn sec" id="dl" type="button">Download PNG</button></div>
+  </div>
+ </div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/fx.js"></script><script src="js/photo.js"></script>
+<script src="js/collage.js"></script>
+</body></html>
