@@ -1,6 +1,6 @@
 # Chitrakaram (चित्रकार्म)
 
-Free poster maker for every occasion, made in India. Thousands of templates, fonts in 30+ scripts, text effects, and an owner account for managing the site.
+Free photo editor plus poster designer, made in India. Thousands of templates, fonts in 30+ scripts, text effects, and an owner account for managing the site.
 
 - Static website (HTML, CSS, JavaScript). No build step.
 - Backend: [Supabase](https://supabase.com) (login, saved designs, contact form, owner tools).

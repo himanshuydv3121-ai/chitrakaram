@@ -103,7 +103,7 @@ PW.mount=function(){
     const lo=PW.$('#logoutBtn');if(lo)lo.onclick=e=>{e.preventDefault();Promise.resolve(PW.auth.logout()).then(()=>{location.href='index.html';});};
   }
   const ft=PW.$('#site-footer');
-  if(ft)ft.outerHTML=`<footer class="ftr"><div class="wrap"><div class="cols"><div><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakaram home">${PW.logoSVG(32)}${BRAND}</a>${COLLAB}</div><p style="color:var(--muted);max-width:30em" data-cms="ft.tag">Free poster maker for every festival, celebration and business. Made in India 🇮🇳 for everyone.</p></div>
+  if(ft)ft.outerHTML=`<footer class="ftr"><div class="wrap"><div class="cols"><div><div class="brandrow"><a class="logo" href="index.html" aria-label="Chitrakaram home">${PW.logoSVG(32)}${BRAND}</a>${COLLAB}</div><p style="color:var(--muted);max-width:30em" data-cms="ft.tag">Free photo editor plus poster designer. Made in India 🇮🇳 for everyone.</p></div>
   <div><h4 data-cms="ft.h1">Explore</h4><a href="templates.html" data-cms="ft.a1">All templates</a><a href="editor.html" data-cms="ft.a2">Create a poster</a><a href="about.html" data-cms="ft.a3">About</a></div>
   <div><h4 data-cms="ft.h2">Popular</h4><a href="templates.html?cat=Festivals" data-cms="ft.b1">Festival posters</a><a href="templates.html?cat=Celebrations" data-cms="ft.b2">Birthday &amp; wedding</a><a href="templates.html?cat=Business" data-cms="ft.b3">Business posters</a></div>
   <div><h4 data-cms="ft.h3">Help</h4><a href="contact.html" data-cms="ft.c1">Contact &amp; feedback</a><a href="privacy.html" data-cms="ft.c2">Privacy</a><a href="terms.html" data-cms="ft.c3">Terms</a></div></div>

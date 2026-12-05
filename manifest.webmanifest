@@ -1,1 +1,1 @@
-{"name": "Chitrakaram", "short_name": "Chitrakaram", "start_url": "index.html", "display": "standalone", "background_color": "#FFFBF3", "theme_color": "#F26A00", "icons": [{"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{"name": "Chitrakaram", "short_name": "Chitrakaram", "description": "Free photo editor plus poster designer", "start_url": "index.html", "display": "standalone", "background_color": "#FFFBF3", "theme_color": "#F26A00", "icons": [{"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}]}
