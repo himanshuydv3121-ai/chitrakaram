@@ -81,7 +81,6 @@ add('publish','Publish as template','Export and share','Share a design as a memb
 add('share','Share link','Export and share','View-only link to a snapshot, with Edit my own copy','working','Supabase','Top bar','Supabase table design_shares + RPC','manual');
 add('likes','Template likes','Export and share','Like templates','working','Supabase','Template cards','Supabase + RLS','manual');
 /* AI */
-['AI background remover','AI generative fill','AI image generator','AI upscaler','AI object eraser','AI style transfer','AI text to design','AI portrait retouch'].forEach(n=>add('ai_'+n.toLowerCase().replace(/[^a-z]+/g,'_'),n,AI,'Needs a paid AI service, skipped by decision (whole site is free)','skipped'));
 PW.registry=R;
 
 /* Help > Feature list dialog */
