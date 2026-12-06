@@ -28,7 +28,9 @@ add('cgrade','Colour grading','Adjust','Tint shadows and highlights separately',
 add('autoenh','Auto enhance','Adjust','One-click levels, contrast and vibrance from the picture histogram','working','','Adjust panel / Ctrl+K','','manual');
 add('bw','Black and white, sepia, duotone','Adjust','Tone conversions','working','','Filters','','auto');
 /* effects */
-add('filters','Filter presets','Effects','19 one-click looks with strength control','working','','Filters panel','','auto');
+add('filters','Filter presets','Effects','19 one-click looks, plus a library of 146 looks in 19 categories','working','','Filters panel','','auto');
+add('filterlib','Filter library: strength, favourites, my looks','Effects','Hover preview, strength slider, favourites and saved custom looks','working','','Filters panel > Filter library','','auto');
+add('lutimport','Colour LUT import (.cube)','Effects','Load a 3D .cube LUT with a strength slider','working','','Filters panel > Colour LUT','','auto');
 add('blur','Blur, motion and radial blur','Effects','Gaussian, directional and radial blur','working','','Effects panel','','manual');
 add('noise','Noise, grain, vignette','Effects','Film grain, luminance noise and vignette','working','','Effects panel','','manual');
 add('glitch','Glitch and chromatic aberration','Effects','RGB split and slice glitch','working','','Effects panel','','manual');

@@ -529,3 +529,11 @@ body.ed-page .ed-top .sp{flex:1}
 .nav a{white-space:nowrap;padding:8px 10px}
 .slg button img{display:block;margin:auto}#slq{width:100%;box-sizing:border-box}
 .seg2 button{white-space:nowrap}
+.flg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.flb{position:relative;display:flex;flex-direction:column;gap:2px;padding:3px;border:2px solid var(--line);border-radius:10px;background:var(--bg2);cursor:pointer;color:var(--ink);font:inherit}
+.flb.on{border-color:var(--brand)}.flb canvas{width:100%;aspect-ratio:1;border-radius:7px;display:block;background:#8883}
+.flb .n{font-size:.62rem;line-height:1.15;text-align:center;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.flb .f{position:absolute;top:4px;right:6px;font-size:.85rem;color:#ffd24a;text-shadow:0 0 3px #000}
+.flb .x{position:absolute;top:2px;left:5px;font-size:.95rem;color:#fff;text-shadow:0 0 3px #000}
+.flib .row{display:flex!important;align-items:center;gap:8px}.flib .row label{min-width:78px}.flib .row input[type=range]{flex:1;min-width:0}
+.flib select,.flib input[type=text]{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}

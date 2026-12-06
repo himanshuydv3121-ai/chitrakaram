@@ -37,6 +37,7 @@ PW.fxNeeds=function(L){
   if(f.duo&&f.duo.on)return true;
   for(const k of ['brightness','contrast','exposure','saturation','hue','temperature','vibrance','tint','highlights','shadows','whites','blacks','sharpen','gray','sepia','vignette','grain','glow','blur','motion','radial','chroma','glitch','noise','leak','flare','bokeh','texture','cbR','cbG','cbB','gss','ghs'])if(nz(f[k]))return true;
   if(levelsOn(f)||curveOn(f)||hslOn(f))return true;
+  if(f.lut&&f.lut.d)return true;
   return false;
 };
 let A=null,B=null,G=null;
@@ -84,10 +85,18 @@ function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.mi
 function hue2(p,q,t){if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;}
 function hsl2rgb(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[hue2(p,q,h+1/3)*255,hue2(p,q,h)*255,hue2(p,q,h-1/3)*255];}
 let Tm=null;
+/* 3D colour look-up tables (.cube): f.lut={n,d:base64 bytes,name}, f.lutAmt 0..100 */
+const LUTC={},LO=[0,0,0];
+function lut3(f){const l=f.lut;if(!l||!l.d||!l.n)return null;let e=LUTC[l.d];if(!e){const bin=atob(l.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ks=Object.keys(LUTC);if(ks.length>5)delete LUTC[ks[0]];e=LUTC[l.d]={n:l.n,u:u};}return e;}
+function lutApply(e,r,g,b){const n=e.n,m=n-1,u=e.u,nn=n*n;let x=r/255*m,y=g/255*m,z=b/255*m;
+  const x0=x|0,y0=y|0,z0=z|0,x1=x0<m?x0+1:m,y1=y0<m?y0+1:m,z1=z0<m?z0+1:m,fx=x-x0,fy=y-y0,fz=z-z0;
+  for(let c=0;c<3;c++){const v=(i,j,k)=>u[(i+j*n+k*nn)*3+c];
+    const c00=v(x0,y0,z0)*(1-fx)+v(x1,y0,z0)*fx,c10=v(x0,y1,z0)*(1-fx)+v(x1,y1,z0)*fx,c01=v(x0,y0,z1)*(1-fx)+v(x1,y0,z1)*fx,c11=v(x0,y1,z1)*(1-fx)+v(x1,y1,z1)*fx;
+    LO[c]=(c00*(1-fy)+c10*fy)*(1-fz)+(c01*(1-fy)+c11*fy)*fz;}}
 function pixels(ctx,f,L,s,W,H){
   const lv=levelsOn(f),cu=curveOn(f),hs=hslOn(f),tn=f.highlights||f.shadows||f.whites||f.blacks,vb=f.vibrance,ti=f.tint,sh=f.sharpen;
-  const nsz=f.noise,cbx=f.cbR||f.cbG||f.cbB,gdx=f.gss||f.ghs;
-  const need=nsz||cbx||gdx||f.temperature||f.grain||f.vignette||(f.duo&&f.duo.on)||lv||cu||hs||tn||vb||ti||sh;if(!need)return;
+  const nsz=f.noise,cbx=f.cbR||f.cbG||f.cbB,gdx=f.gss||f.ghs,L3=lut3(f),lA=(f.lutAmt==null?100:f.lutAmt)/100;
+  const need=L3||nsz||cbx||gdx||f.temperature||f.grain||f.vignette||(f.duo&&f.duo.on)||lv||cu||hs||tn||vb||ti||sh;if(!need)return;
   const q=rect(L,s,W,H);if(q.w<1||q.h<1)return;
   const im=ctx.getImageData(q.x0,q.y0,q.w,q.h),d=im.data,b=PW.layerBox(L),cx=L.x*s-q.x0,cy=L.y*s-q.y0,R=Math.max(1,Math.hypot(b.w,b.h)/2*s);
   const t=(f.temperature||0)*.6,gr=(f.grain||0)*1.1,vg=(f.vignette||0)/100,du=f.duo&&f.duo.on,c1=du?hex(f.duo.c1):0,c2=du?hex(f.duo.c2):0;
@@ -111,6 +120,7 @@ function pixels(ctx,f,L,s,W,H){
     if(du){const l=(.299*r+.587*g+.114*bb)/255;r=c1[0]+(c2[0]-c1[0])*l;g=c1[1]+(c2[1]-c1[1])*l;bb=c1[2]+(c2[2]-c1[2])*l;}
     if(cbx){const l=(.299*r+.587*g+.114*bb)/255,w=4*l*(1-l);r+=cbr*w;g+=cbg*w;bb+=cbb*w;}
     if(gdx){const l=(.299*r+.587*g+.114*bb)/255,ws=(1-l)*(1-l)*gsA*.6,wh=l*l*ghA*.6;r+=(gs[0]-r)*ws+(gh[0]-r)*wh;g+=(gs[1]-g)*ws+(gh[1]-g)*wh;bb+=(gs[2]-bb)*ws+(gh[2]-bb)*wh;}
+    if(L3){lutApply(L3,r<0?0:r>255?255:r,g<0?0:g>255?255:g,bb<0?0:bb>255?255:bb);r+=(LO[0]-r)*lA;g+=(LO[1]-g)*lA;bb+=(LO[2]-bb)*lA;}
     if(t){r+=t;bb-=t;g+=t*.12;}
     if(tiA){g-=tiA;r+=tiA*.5;bb+=tiA*.5;}
     if(nA){seed=(Math.imul(seed,1664525)+1013904223)|0;r+=((seed>>>9)/8388608-.5)*nA;seed=(Math.imul(seed,1664525)+1013904223)|0;g+=((seed>>>9)/8388608-.5)*nA;seed=(Math.imul(seed,1664525)+1013904223)|0;bb+=((seed>>>9)/8388608-.5)*nA;}
