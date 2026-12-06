@@ -179,4 +179,23 @@ PW.fxWrap=function(ctx,canvas,d,L,o,drawOne){
   const sh=f.dshadow;if(sh&&sh.on){ctx.shadowColor=sh.color||'#000000aa';ctx.shadowBlur=(sh.blur||0)*s;ctx.shadowOffsetX=(sh.x||0)*s;ctx.shadowOffsetY=(sh.y||0)*s;}
   ctx.drawImage(src,0,0);ctx.restore();
 };
+
+/* Adjustment layers (type 'adjust'): its fx change everything painted below it.
+   Clipping: a layer with clip:true only shows where the layer below it (its base) has pixels. */
+let SN=null,CT=null,CM=null;
+PW.drawAdjust=function(ctx,canvas,d,L,o){
+  if(!PW.fxNeeds(L))return;
+  const W=canvas.width,H=canvas.height;SN=cv(SN,W,H);const g=SN.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.drawImage(canvas,0,0);
+  const AL=Object.assign({},L,{x:d.w/2,y:d.h/2,w:d.w,h:d.h,rot:0,mask:null});
+  PW.fxWrap(ctx,canvas,d,AL,o,function(a){a.save();a.setTransform(1,0,0,1,0,0);a.globalAlpha=L.opacity==null?1:L.opacity;a.drawImage(SN,0,0);a.restore();});
+};
+PW.drawClipped=function(ctx,canvas,d,L,base,o,one){
+  const W=canvas.width,H=canvas.height,s=W/d.w;
+  CT=cv(CT,W,H);const t=CT.getContext('2d');t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,W,H);t.setTransform(s,0,0,s,0,0);
+  const L2=Object.assign({},L,{blend:null});
+  if(PW.fxNeeds(L2))PW.fxWrap(t,CT,d,L2,o,one);else one(t,L2,o);
+  CM=cv(CM,W,H);const m=CM.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,W,H);m.setTransform(s,0,0,s,0,0);one(m,base,o);
+  t.save();t.setTransform(1,0,0,1,0,0);t.globalCompositeOperation='destination-in';t.drawImage(CM,0,0);t.restore();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation=L.blend||'source-over';ctx.drawImage(CT,0,0);ctx.restore();
+};
 })();

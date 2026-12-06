@@ -192,7 +192,7 @@ function renderLayers(){const el=$('#lyrs');if(!el||!D)return;el.innerHTML='';
   for(let i=D.layers.length-1;i>=0;i--){const L=D.layers[i];
     const r=document.createElement('div');r.className='lyr'+(selIds.has(L.id)?' on':'')+(L.hidden?' off':'');r.dataset.id=L.id;
     r.innerHTML='<span class="ic">'+(LIC[L.type]||'•')+'</span><span class="lt"></span><span class="la"><button type="button" data-a="vis" title="Show / hide" aria-label="Show or hide layer">'+(L.hidden?'🚫':'👁')+'</button><button type="button" data-a="lock" title="Lock / unlock" aria-label="Lock or unlock layer" class="'+(L.locked?'act':'')+'">'+(L.locked?'🔒':'🔓')+'</button><button type="button" data-a="up" title="Bring forward" aria-label="Bring forward">▲</button><button type="button" data-a="dn" title="Send back" aria-label="Send back">▼</button></span>';
-    r.querySelector('.lt').textContent=(L.gid?'⛓ ':'')+lname(L);el.appendChild(r);}
+    r.querySelector('.lt').textContent=(L.gid?'⛓ ':'')+(L.clip?'↳ ':'')+lname(L);el.appendChild(r);}
 }
 document.addEventListener('click',e=>{
   const box=e.target.closest('#lyrs');if(!box)return;

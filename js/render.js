@@ -144,13 +144,17 @@ PW.renderDesign=function(canvas,d,o){
   const one2=(c,L,o)=>{
     if(L.type==='text'){if(L.text!=='')drawText(c,L);else{c.save();c.font=fontStr(L);L._h=L.size*(L.lh||1.2);c.restore();}}
     else if(L.type==='image')drawImage(c,L);else if(L.type==='slot')drawSlot(c,L,o);else drawShape(c,L);};
+  let base=null;
   for(const L of d.layers){if(L.hidden)continue;
-    if(PW.fxNeeds&&PW.fxNeeds(L))PW.fxWrap(ctx,canvas,d,L,o,one);else one(ctx,L,o);}
+    if(L.type==='adjust'){if(PW.drawAdjust)PW.drawAdjust(ctx,canvas,d,L,o);continue;}
+    if(L.clip&&base&&PW.drawClipped){PW.drawClipped(ctx,canvas,d,L,base,o,one);continue;}
+    if(PW.fxNeeds&&PW.fxNeeds(L))PW.fxWrap(ctx,canvas,d,L,o,one);else one(ctx,L,o);
+    base=L;}
 };
 PW.layerBox=function(L){return{w:L.w,h:L.type==='text'?(L._h||L.size*1.2):L.h};};
 PW.hitLayer=function(d,px,py,pad){
   pad=pad||0;
-  for(let i=d.layers.length-1;i>=0;i--){const L=d.layers[i];if(L.hidden||L.locked)continue;
+  for(let i=d.layers.length-1;i>=0;i--){const L=d.layers[i];if(L.hidden||L.locked||L.type==='adjust')continue;
     const dx=px-L.x,dy=py-L.y,a=-rad(L.rot||0),lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a),bx=PW.layerBox(L);
     if(Math.abs(lx)<=bx.w/2+pad&&Math.abs(ly)<=bx.h/2+pad)return L;}
   return null;

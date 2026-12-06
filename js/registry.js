@@ -14,7 +14,7 @@ add('straighten','Straighten','Core','Fine rotation of a picture','working','','
 add('resize','Canvas size and Magic Resize','Core','Resize the canvas with anchor, or convert one design to many formats','working','JS zip writer','Dialog','Supabase (save copies)','auto');
 add('rsel','Rectangle select','Core','Limit brushes, retouch and fills to an area','working','','Toolbar tool','','auto');
 add('trim','Trim transparent edges','Core','Remove empty margins around a design','working','','Image menu','','manual');
-add('persp','Perspective correction','Core','Straighten tilted photos and documents','planned','','','','none');
+add('persp','Perspective correction','Core','Straighten tilted photos and documents','working','','Image > Perspective crop…','','auto');
 add('undo','Undo and redo','Core','Full history for every edit','working','','Top bar, Ctrl+Z','','auto');
 add('autosave','Autosave and restore','Core','Local autosave and restore prompt','working','IndexedDB','Dialog','','auto');
 add('keys','Keyboard shortcuts','Core','Tool keys, rebindable in Settings','working','','Settings','','auto');
@@ -36,11 +36,11 @@ add('light','Light leak, lens flare, bokeh','Effects','Light overlays with posit
 add('texture','Texture overlays','Effects','Paper, canvas and dust textures','working','','Effects panel','','manual');
 add('glow','Glow and drop shadow','Effects','Layer glow and shadow','working','','Properties panel','','auto');
 add('blend','Blend modes and masks','Effects','Multiply, screen, overlay and more; shape masks','working','','Properties panel','','auto');
-add('clipmask','Clipping masks','Effects','Clip one layer to another','planned','','','','none');
-add('adjlayer','Adjustment layers','Effects','Adjustments as separate editable layers','planned','','','','none');
+add('clipmask','Clipping masks','Effects','Clip one layer to another','working','','Layer > Clip to layer below','','auto');
+add('adjlayer','Adjustment layers','Effects','Adjustments as separate editable layers','working','','Layer > New adjustment layer','','auto');
 /* retouch */
 [['heal','Spot heal'],['clone','Clone stamp'],['smooth','Skin smoothing'],['redeye','Red eye removal'],['liquify','Liquify'],['dodge','Dodge'],['burn','Burn'],['sponge','Sponge'],['smudge','Smudge'],['whiten','Teeth whitening'],['eyes','Eye enhance']].forEach(([i,n])=>add('rt_'+i,n,RT,n+' brush on the selected picture','working','','Retouch options','','auto'));
-add('patch','Patch tool','Retouch','Replace an area with a chosen source area','planned','','','','none');
+add('patch','Patch tool','Retouch','Replace an area with a chosen source area','working','','Patch tool in the toolbar','','auto');
 add('facedet','Face-aware retouch (face shape, eye size, skin tone)','Retouch','Needs face detection','planned','Face detection model','','','none');
 /* paint */
 [['brush','Brush'],['eraser','Eraser'],['pencil','Pencil'],['airbrush','Airbrush'],['bucket','Paint bucket'],['gradient','Gradient'],['picker','Colour picker']].forEach(([i,n])=>add('p_'+i,n,P,n+' with size, opacity and colour','working','','Toolbar tool + options','','auto'));
@@ -56,8 +56,8 @@ add('textwarp','Text warp and masking','Text','Curved text and text-filled image
 add('fontpair','Font pairing suggestions','Text','Matching heading and body fonts','planned','','','','none');
 /* shapes & assets */
 add('shapes','Shape library','Assets','30 vector shapes, draggable','working','','Shapes tab','','auto');
-add('stickers','Stickers and icons','Assets','75+ searchable stickers','working','','Stickers tab','','auto');
-add('frames','Frames and borders','Assets','Borders and photo frames','working','','Frames tab','','auto');
+add('stickers','Stickers and icons','Assets','430+ searchable stickers in 31 categories, plus emoji','working','','Stickers tab','','auto');
+add('frames','Frames and borders','Assets','Borders, photo frames and 15 decorative frames','working','','Frames tab','','auto');
 add('bgs','Backgrounds','Assets','Solid, gradient and pattern backgrounds, transparent option','working','','Backgrounds tab','','auto');
 add('uploads','Uploads and drag and drop','Assets','Drop files onto the canvas or drag from the Uploads tab','working','','Uploads tab','','auto');
 add('stock','Stock photos (Pexels and Pixabay)','Assets','Search free photos, click or drag into the design. Needs the two API keys saved as function secrets','working','Pexels API, Pixabay API','Photos tab','Edge Function stock-search (keys are secrets)','auto');
@@ -65,7 +65,7 @@ add('stockvid','Stock video','Assets','Video layers are not supported yet','plan
 add('music','Music and audio','Assets','Needs a licensed audio source and audio export','skipped','','','','none');
 add('brandkit','Brand kit','Assets','Saved colours, fonts and logos','planned','','','Supabase','none');
 add('mockup','Mockups','Assets','Place a design on a device or product','planned','','','','none');
-add('grids','Collage grids','Assets','Photo collage layouts','planned','','','','none');
+add('grids','Collage grids','Assets','Photo collage layouts','working','','Collage page','','auto');
 /* workspace */
 add('align','Align, distribute, groups','Workspace','Alignment, spacing, grouping, layer order','working','','Properties + context menu','','auto');
 add('guides','Rulers, guides and snapping','Workspace','Drag guides, snap to edges and centres','working','','Canvas','','auto');
