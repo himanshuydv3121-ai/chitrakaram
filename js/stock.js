@@ -42,6 +42,13 @@ function boot(){
   $('#phQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#phGo').click();}});
   more.onclick=()=>{page++;load(false);};
   document.querySelectorAll('[data-panel=photos] [data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;document.querySelectorAll('[data-panel=photos] [data-src]').forEach(x=>x.classList.toggle('on',x===b));q=$('#phQ').value.trim();load(true);});
+  /* Hidden until at least one source is switched on (its key is set on the server). Nothing broken is ever shown. */
+  const tab=document.querySelector('.ed-tabs [data-tab="photos"]');if(tab)tab.hidden=true;
+  (async()=>{try{const live=[];
+    for(const s2 of ['pexels','pixabay']){try{const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q:'',source:s2,page:1})});if(!r.ok)continue;const d=await r.json();if(!d.error&&d.items)live.push(s2);}catch(e){}}
+    if(!live.length)return;
+    src=live[0];document.querySelectorAll('[data-panel=photos] [data-src]').forEach(b=>{b.hidden=live.indexOf(b.dataset.src)<0;b.classList.toggle('on',b.dataset.src===src);});
+    if(tab)tab.hidden=false;}catch(e){}})();
   let first=true;document.querySelectorAll('.ed-tabs button').forEach(b=>{if(b.dataset.tab==='photos')b.addEventListener('click',()=>{if(first){first=false;load(true);}});});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
