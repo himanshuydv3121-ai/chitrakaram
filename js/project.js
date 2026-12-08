@@ -24,14 +24,15 @@ E.onSaved=()=>{say('Saved to My designs '+hhmm(Date.now()));};
 addEventListener('pagehide',()=>{if(ready&&timer){clearTimeout(timer);autosave();}});
 
 /* restore prompt */
+function startMaybe(){setTimeout(()=>{if(E.needStart&&PW.showStart)PW.showStart();},300);}
 (async function(){
   const fresh=!(P.get('d')||P.get('draft')||P.get('t')||P.get('tpl'));
   let rec=null;try{rec=await idbGet('autosave');}catch(e){}
   const ok=rec&&rec.design&&Array.isArray(rec.design.layers)&&rec.design.layers.length&&Date.now()-rec.t<7*864e5;
-  if(!(fresh&&ok)){ready=true;say(ok?'Not saved yet':'Not saved yet');return;}
+  if(!(fresh&&ok)){ready=true;say('Not saved yet');startMaybe();return;}
   const dlg=$('#rsDlg');$('#rsMsg').textContent='We found unsaved work from '+new Date(rec.t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+': “'+(rec.design.name||'Untitled')+'” with '+rec.design.layers.length+' layers. Restore it?';
-  $('#rsYes').onclick=()=>{dlg.close();try{E.setDoc(rec.design);}catch(e){PW.toast('Could not restore that work.');}ready=true;say('Restored · autosave on');autosave();};
-  $('#rsNo').onclick=async()=>{dlg.close();try{await idbDel('autosave');}catch(e){}ready=true;say('Not saved yet');};
+  $('#rsYes').onclick=()=>{dlg.close();try{E.setDoc(rec.design);E.needStart=false;}catch(e){PW.toast('Could not restore that work.');}ready=true;say('Restored · autosave on');autosave();};
+  $('#rsNo').onclick=async()=>{dlg.close();try{await idbDel('autosave');}catch(e){}ready=true;say('Not saved yet');startMaybe();};
   dlg.addEventListener('cancel',e=>e.preventDefault());dlg.showModal();
 })();
 

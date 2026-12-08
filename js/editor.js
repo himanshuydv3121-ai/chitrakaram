@@ -509,7 +509,7 @@ if('ResizeObserver' in window)new ResizeObserver(()=>{if(D)fit();}).observe(vp);
 /* ---------- menus ---------- */
 const gOpen=id=>{const g=$('.grp[data-g="'+id+'"]',groupsEl);if(g){g.open=true;g.scrollIntoView({block:'nearest'});}};
 const MENUS=[
- ['File',[['New blank canvas',newBlank],['Open image…',openImage],['Add image as layer…',()=>$('#addImg').click()],'-',['Save',doSave,'Ctrl S'],['Share',doShare],'-',['Export PNG',()=>exportAs('png')],['Export JPG',()=>exportAs('jpg')],['Export WebP',()=>exportAs('webp')],['Export PDF',()=>exportAs('pdf')]]],
+ ['File',[['New blank canvas',newBlank],['Start screen…',()=>PW.showStart&&PW.showStart()],['Open image…',openImage],['Add image as layer…',()=>$('#addImg').click()],'-',['Save',doSave,'Ctrl S'],['Share',doShare],'-',['Export PNG',()=>exportAs('png')],['Export JPG',()=>exportAs('jpg')],['Export WebP',()=>exportAs('webp')],['Export PDF',()=>exportAs('pdf')]]],
  ['Edit',[['Undo',()=>go(hpos-1),'Ctrl Z'],['Redo',()=>go(hpos+1),'Ctrl Y'],'-',['Duplicate layer',dupSel,'Ctrl D'],['Delete layer',delSel,'Del'],['Deselect',()=>{E.sel=null;selectLayer(null);},'Esc']]],
  ['Image',[['Crop canvas',()=>setTool('crop'),'C'],['Resize canvas…',()=>{gOpen('essentials');$('#rsW',groupsEl).focus();}],'-',['Rotate canvas 90° ↻',()=>rotateCanvas(1)],['Rotate canvas 90° ↺',()=>rotateCanvas(-1)],['Flip canvas horizontally',()=>flipCanvas('h')],['Flip canvas vertically',()=>flipCanvas('v')],'-',['Adjustments',()=>gOpen('adjust')],['Filters',()=>gOpen('filters')]]],
  ['Layer',[['New paint layer',()=>{E.newPaintLayer();commit();refresh();buildProps();}],['Add heading',()=>$('#addHead').click()],['Add rectangle',()=>$('#addRect').click()],['Add photo frame',()=>{setTab('frames');}],'-',['Group selected',()=>groupSel(true),'Ctrl G'],['Ungroup',()=>groupSel(false)],['Bring forward',()=>{const L=getSel();if(!L)return;const i=D.layers.indexOf(L);if(i<D.layers.length-1){[D.layers[i],D.layers[i+1]]=[D.layers[i+1],D.layers[i]];commit();draw();renderLayers();}}],['Send backward',()=>{const L=getSel();if(!L)return;const i=D.layers.indexOf(L);if(i>0){[D.layers[i],D.layers[i-1]]=[D.layers[i-1],D.layers[i]];commit();draw();renderLayers();}}],['Show / hide layer',()=>{const L=getSel();if(L){L.hidden=!L.hidden;commit();draw();renderLayers();}}],['Lock / unlock layer',()=>{const L=getSel();if(L){L.locked=!L.locked;commit();renderLayers();}}]]],
@@ -620,7 +620,7 @@ async function init(){
     else if(P.get('tpl')&&PW.CUSTOM['c:'+P.get('tpl')]){const rr=PW.CUSTOM['c:'+P.get('tpl')],uu=PW.auth.current();if(uu&&(rr.created_by===uu.id||uu.admin))tplEditId=P.get('tpl');d=PW.buildTemplate('c:'+P.get('tpl'));}
     else if(P.get('t'))d=PW.buildTemplate(P.get('t'));
   }catch(e){}
-  if(!d)d=PW.buildTemplate('birthday:en:0:0');
+  if(!d){d={v:1,id:PW.uid(),name:'Untitled',w:1080,h:1350,bg:{c1:'#ffffff',c2:'#ffffff',angle:160,pattern:{kind:'none',color:'#000000',alpha:.15,scale:1}},layers:[]};E.needStart=true;}
   d.layers.forEach(l=>{if(!l.id)l.id=PW.uid();});if(!d.id)d.id=PW.uid();
   D=d;
   const pr=PW.prefs();if(!P.get('d')&&!P.get('draft')&&!P.get('open')&&!P.get('t')&&!P.get('tpl')){const z=String(pr.size||'').split('x').map(Number);if(z[0]>=50&&z[1]>=50&&(z[0]!==D.w||z[1]!==D.h))resizeTo(z[0],z[1],true);}
