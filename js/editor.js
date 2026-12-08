@@ -239,6 +239,7 @@ $('#addRing').onclick=()=>addLayer(PW.newShape('circle',{x:D.w/2,y:D.h/2,w:D.w*.
 $('#addLine').onclick=()=>addLayer(PW.newShape('rect',{x:D.w/2,y:D.h/2,w:D.w*.5,h:8,radius:4,fill:'#FFC107'}));
 $('#addImg').onclick=()=>pickFile((s,w,h)=>addImage(s,w,h,false));
 $('#addBgImg').onclick=()=>pickFile((s,w,h)=>addImage(s,w,h,true));
+if($('#bgLocal'))$('#bgLocal').onclick=()=>$('#addBgImg').click();
 const TSTY=[['Neon glow',{text:'NEON',color:'#ffffff',shadow:{on:true,color:'#ff2d95',blur:40,x:0,y:0},font:'Poppins'}],['Outline',{text:'OUTLINE',color:'#ffffff',stroke:{on:true,color:'#111111',width:10},shadow:{on:false,color:'#000',blur:0,x:0,y:0}}],['Gradient',{text:'Gradient',grad:{on:true,c1:'#FFD76A',c2:'#FF2D95',angle:90},shadow:{on:false,color:'#000',blur:0,x:0,y:0}}],['Retro',{text:'RETRO',color:'#ffd166',shadow:{on:true,color:'#d62828',blur:0,x:8,y:8}}],['Elegant',{text:'Elegant',font:'Great Vibes',bold:false,color:'#fff4d6'}],['Bold Hindi',{text:'शुभ अवसर',font:'Yatra One',bold:false,lh:1.4,color:'#ffe08a'}]];
 $('#tstyles').innerHTML=TSTY.map((t,i)=>`<button class="btn sec sm" data-ts="${i}">${t[0]}</button>`).join('');
 $$('#tstyles button').forEach(b=>b.onclick=()=>{const o=TSTY[+b.dataset.ts][1];addText(Object.assign({size:Math.round(D.w*.12)},JSON.parse(JSON.stringify(o))));});
