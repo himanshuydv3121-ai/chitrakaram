@@ -21,7 +21,7 @@ function boot(){
       if(d.error){msg.textContent='Search is not working right now. Please try again in a moment.';return;}
       if(!d.items.length&&page===1){msg.textContent='No photos found. Try another word.';return;}
       d.items.forEach(it=>{items[it.id]=it;const b=document.createElement('button');b.type='button';b.draggable=true;b.title='Photo by '+it.by+' on '+it.source;b.setAttribute('aria-label','Add photo by '+it.by);
-        const i=document.createElement('img');i.src=it.thumb;i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>add(it,b);b.ondragstart=ev=>ev.dataTransfer.setData('text/plain','ck:stock:'+it.id);grid.appendChild(b);});
+        const i=document.createElement('img');i.referrerPolicy='no-referrer';i.src=it.thumb;i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>add(it,b);b.ondragstart=ev=>ev.dataTransfer.setData('text/plain','ck:stock:'+it.id);grid.appendChild(b);});
       msg.textContent=(q?'Results for “'+q+'”':'Popular photos')+' from '+(src==='pexels'?'Pexels':'Pixabay');
       more.hidden=d.items.length<24;
     }catch(e){msg.textContent='Could not reach the photo service. Check your internet and try again.';}
@@ -30,7 +30,7 @@ function boot(){
   async function add(it,btn,pos){
     btn&&btn.classList.add('busy');PW.toast('Adding photo…');
     try{
-      const r=await fetch(it.full,{mode:'cors'});if(!r.ok)throw new Error('http');
+      const r=await fetch(it.full,{mode:'cors',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('http');
       const bl=await r.blob(),im=await createImageBitmap(bl),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       const data=c.toDataURL('image/jpeg',.9);E.addImage(data,c.width,c.height,false);
       const L=E.getSel();if(L){L.credit=it.by+' / '+it.source;}
