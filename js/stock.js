@@ -12,6 +12,11 @@ function boot(){
     const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q,source:src,page})});
     if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
   }
+  async function relay(u){
+    const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({img:u})});
+    if(!r.ok)throw new Error('relay '+r.status);return r.blob();
+  }
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const i=e.target;relay(i.dataset.u).then(b=>{i.src=URL.createObjectURL(b);}).catch(()=>{i.removeAttribute('data-u');i.alt='';i.parentNode&&i.parentNode.classList.add('nopv');});}}),{rootMargin:'200px'}):null;
   async function load(reset){
     if(busy)return;busy=true;if(reset){page=1;grid.innerHTML='';items={};}
     msg.textContent='Searching…';more.hidden=true;
@@ -21,7 +26,7 @@ function boot(){
       if(d.error){msg.textContent='Search is not working right now. Please try again in a moment.';return;}
       if(!d.items.length&&page===1){msg.textContent='No photos found. Try another word.';return;}
       d.items.forEach(it=>{items[it.id]=it;const b=document.createElement('button');b.type='button';b.draggable=true;b.title='Photo by '+it.by+' on '+it.source;b.setAttribute('aria-label','Add photo by '+it.by);
-        const i=document.createElement('img');i.referrerPolicy='no-referrer';i.src=it.thumb;i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>add(it,b);b.ondragstart=ev=>ev.dataTransfer.setData('text/plain','ck:stock:'+it.id);grid.appendChild(b);});
+        const i=document.createElement('img');i.dataset.u=it.thumb;i.alt='';b.appendChild(i);if(io)io.observe(i);else relay(it.thumb).then(bl=>{i.src=URL.createObjectURL(bl);}).catch(()=>{});b.onclick=()=>add(it,b);b.ondragstart=ev=>ev.dataTransfer.setData('text/plain','ck:stock:'+it.id);grid.appendChild(b);});
       msg.textContent=(q?'Results for “'+q+'”':'Popular photos')+' from '+(src==='pexels'?'Pexels':'Pixabay');
       more.hidden=d.items.length<24;
     }catch(e){msg.textContent='Could not reach the photo service. Check your internet and try again.';}
@@ -30,8 +35,7 @@ function boot(){
   async function add(it,btn,pos){
     btn&&btn.classList.add('busy');PW.toast('Adding photo…');
     try{
-      const r=await fetch(it.full,{mode:'cors',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('http');
-      const bl=await r.blob(),im=await createImageBitmap(bl),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const bl=await relay(it.full),im=await createImageBitmap(bl),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       const data=c.toDataURL('image/jpeg',.9);E.addImage(data,c.width,c.height,false);
       const L=E.getSel();if(L){L.credit=it.by+' / '+it.source;}
     }catch(e){PW.toast('Could not load that photo. Try another one.');}
