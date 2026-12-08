@@ -48,6 +48,8 @@ function boot(){
   document.querySelectorAll('[data-panel=photos] [data-src]').forEach(b=>b.onclick=()=>{src=b.dataset.src;document.querySelectorAll('[data-panel=photos] [data-src]').forEach(x=>x.classList.toggle('on',x===b));q=$('#phQ').value.trim();load(true);});
   /* Hidden until at least one source is switched on (its key is set on the server). Nothing broken is ever shown. */
   const tab=document.querySelector('.ed-tabs [data-tab="photos"]');if(tab)tab.hidden=true;
+  /* Switched off for now: Pixabay images are not loading. Set PW.STOCK_ON=true (e.g. in config.js) to turn the Photos tab back on. */
+  if(!PW.STOCK_ON)return;
   (async()=>{try{const live=[];
     for(const s2 of ['pexels','pixabay']){try{const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q:'',source:s2,page:1})});if(!r.ok)continue;const d=await r.json();if(!d.error&&d.items)live.push(s2);}catch(e){}}
     if(!live.length)return;
