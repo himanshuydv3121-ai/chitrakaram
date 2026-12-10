@@ -163,6 +163,7 @@ function setTool(t){
   ov.style.cursor=t==='move'?'default':(t==='text'?'text':'crosshair');
   const TH=E.tools[t],box=$('#topts');
   if(TH&&TH.opts){box.hidden=false;box.innerHTML=TH.opts();syncOpts();TH.bind&&TH.bind(box);}else{box.hidden=true;box.innerHTML='';}
+  if(t!=='move'){box.hidden=false;box.insertAdjacentHTML('beforeend','<button type="button" class="btn pri sm" id="toolOff" style="width:100%;margin-top:8px">✓ Done · turn off this tool (Esc)</button>');const off=$('#toolOff');if(off)off.onclick=()=>setTool('move');}
   if(TH&&TH.start)TH.start();
   status(HINT[t]);drawOverlay();
 }
@@ -448,7 +449,7 @@ document.addEventListener('keydown',e=>{
   else if(mod&&(k==='='||k==='+')){e.preventDefault();$('#zIn').click();}
   else if(mod&&k==='-'){e.preventDefault();$('#zOut').click();}
   else if(!mod&&toolKeys()[k]){setTool(toolKeys()[k]);}
-  else if(e.key==='Escape'){const T=E.tools[tool];if(T&&T.cancel)T.cancel();else{E.sel=null;selectLayer(null);}drawOverlay();}
+  else if(e.key==='Escape'){const T=E.tools[tool];if(T&&T.cancel)T.cancel();else if(tool!=='move')setTool('move');else{E.sel=null;selectLayer(null);}drawOverlay();}
   else if(e.key==='Enter'){const T=E.tools[tool];if(T&&T.apply){e.preventDefault();T.apply();}}
   else if(e.key==='['||e.key===']'){const o=E.opt;const key={eraser:'esize',pencil:'psize',airbrush:'asize',retouch:'rsize'}[tool]||'size';o[key]=Math.max(2,(o[key]||40)+(e.key===']'?8:-8));syncOpts();drawOverlay();}
   else if(L&&!L.locked&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(E.sel&&L.type==='image'&&E.tools.select&&E.tools.select.clearSel){E.tools.select.clearSel();}else delSel();}
