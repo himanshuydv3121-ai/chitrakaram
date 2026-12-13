@@ -13,3 +13,8 @@ PW.SUPABASE={
 //   slot:   the ad unit id used on every page, like '1234567890'
 //   slots:  optional different ad unit per page, like {home:'111', templates:'222'}
 PW.ADS={client:'',slot:'',slots:{}};
+
+// Stock photos in the editor (Photos tab). Needs the PEXELS_API_KEY secret on the stock-search Edge Function.
+// The tab appears only for signed-in members and only when a source answers. Pixabay stays off until its previews work.
+PW.STOCK_ON=true;
+PW.STOCK_PIXABAY=false;

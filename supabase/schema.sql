@@ -217,3 +217,97 @@ language sql security definer set search_path = public as
 $$ select s.name, s.design, s.thumb from public.design_shares s where s.token = t $$;
 revoke execute on function public.get_shared_design(text) from public;
 grant execute on function public.get_shared_design(text) to anon, authenticated;
+
+-- =====================================================================
+-- 8. Audit fixes (December 2026): abuse limits, input checks, share-link cleanup.
+--    Safe to run once. Also saved as migration "audit_abuse_limits_and_share_cleanup".
+-- =====================================================================
+
+-- Names: cap length (the signup trigger truncates so a long name can never break signup)
+alter table public.profiles add constraint profiles_name_len check (char_length(name) <= 80);
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, name, email)
+  values (new.id, left(coalesce(new.raw_user_meta_data->>'name', ''), 80), new.email);
+  return new;
+end $$;
+alter table public.designs add constraint designs_name_len check (char_length(name) <= 200);
+alter table public.designs add constraint designs_id_len check (char_length(id) <= 80);
+alter table public.design_shares add constraint shares_name_len check (char_length(name) <= 200);
+alter table public.design_shares add constraint shares_design_id_len check (design_id is null or char_length(design_id) <= 80);
+
+-- Contact form: email shape + rate limits (per network, per member, and a global ceiling).
+-- A one-way hash of the network address is stored, never the address itself.
+alter table public.messages add column if not exists ip_hash text;
+alter table public.messages add constraint messages_email_format check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+create index if not exists messages_ip_hash_idx on public.messages (ip_hash, created_at desc);
+create index if not exists messages_created_idx on public.messages (created_at desc);
+create or replace function public.limit_messages() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare h json; ip text; n int;
+begin
+  begin h := current_setting('request.headers', true)::json; exception when others then h := null; end;
+  ip := coalesce(nullif(h->>'cf-connecting-ip',''), nullif(h->>'x-real-ip',''), nullif(split_part(coalesce(h->>'x-forwarded-for',''), ',', 1),''));
+  new.ip_hash := null;
+  if ip is not null then
+    new.ip_hash := encode(sha256(convert_to('chitrakaram-msg-v1:' || trim(ip), 'UTF8')), 'hex');
+    select count(*) into n from public.messages where ip_hash = new.ip_hash and created_at > now() - interval '1 hour';
+    if n >= 5 then raise exception 'Too many messages from your network. Please try again in an hour.'; end if;
+  end if;
+  if new.user_id is not null then
+    select count(*) into n from public.messages where user_id = new.user_id and created_at > now() - interval '1 hour';
+    if n >= 10 then raise exception 'Too many messages. Please try again in an hour.'; end if;
+  end if;
+  select count(*) into n from public.messages where created_at > now() - interval '1 hour';
+  if n >= 200 then raise exception 'Too many messages right now. Please try again later.'; end if;
+  return new;
+end $$;
+drop trigger if exists messages_limit on public.messages;
+create trigger messages_limit before insert on public.messages for each row execute function public.limit_messages();
+
+-- Per-member quotas on saved designs (100 designs, 60 MB) and share links (50 links, 40 MB)
+create or replace function public.enforce_design_quota() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cnt int; used bigint; sz bigint;
+begin
+  sz := pg_column_size(new.design) + coalesce(length(new.thumb), 0);
+  select count(*), coalesce(sum(pg_column_size(design) + coalesce(length(thumb), 0)), 0) into cnt, used
+    from public.designs where owner = new.owner and id <> new.id;
+  if cnt >= 100 then raise exception 'Design limit reached (100). Delete an old design to save a new one.'; end if;
+  if used + sz > 62914560 then raise exception 'Storage limit reached (60 MB). Delete an old design to save more.'; end if;
+  return new;
+end $$;
+drop trigger if exists designs_quota on public.designs;
+create trigger designs_quota before insert or update of design, thumb on public.designs for each row execute function public.enforce_design_quota();
+
+create or replace function public.enforce_share_quota() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cnt int; used bigint; sz bigint;
+begin
+  sz := pg_column_size(new.design) + coalesce(length(new.thumb), 0);
+  select count(*), coalesce(sum(pg_column_size(design) + coalesce(length(thumb), 0)), 0) into cnt, used
+    from public.design_shares where owner = new.owner;
+  if cnt >= 50 then raise exception 'Share link limit reached (50). Revoke an old link first.'; end if;
+  if used + sz > 41943040 then raise exception 'Share storage limit reached (40 MB). Revoke an old link first.'; end if;
+  return new;
+end $$;
+drop trigger if exists shares_quota on public.design_shares;
+create trigger shares_quota before insert on public.design_shares for each row execute function public.enforce_share_quota();
+
+-- Deleting a design also removes its public share links
+create or replace function public.drop_design_shares() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.design_shares where owner = old.owner and design_id = old.id;
+  return old;
+end $$;
+drop trigger if exists designs_drop_shares on public.designs;
+create trigger designs_drop_shares after delete on public.designs for each row execute function public.drop_design_shares();
+create index if not exists design_shares_owner_idx on public.design_shares (owner, created_at desc);
+
+-- These helpers are for triggers only: nobody can call them through the API
+revoke execute on function public.limit_messages() from public, anon, authenticated;
+revoke execute on function public.enforce_design_quota() from public, anon, authenticated;
+revoke execute on function public.enforce_share_quota() from public, anon, authenticated;
+revoke execute on function public.drop_design_shares() from public, anon, authenticated;

@@ -69,3 +69,16 @@ In Supabase open **Authentication -> Providers -> Email**.
 - The site is free for everyone, so there are no pricing or payment pages.
 - Text you edit with the owner tools is stored in the database. The page title and search-engine description of each page are not editable that way. Change those in the HTML files.
 - Visitors can design without an account, but nothing is stored for them. Download, Share and Save ask them to log in first. This is a convenience gate in the browser, not strict protection, because the poster is drawn on the visitor's own device.
+
+## Security and encryption checklist (added after the December 2026 audit)
+
+- **Everything travels over HTTPS.** `vercel.json` sends `Strict-Transport-Security` (HSTS) and a Content-Security-Policy with
+  `upgrade-insecure-requests`, so browsers never send site data in plain text. Supabase is always reached at `https://`.
+- **Database connections:** in the Supabase dashboard open *Project Settings -> Database -> SSL Configuration* and turn on
+  **Enforce SSL on incoming connections** (the website itself only uses the HTTPS API).
+- **Stock photos:** set the `PEXELS_API_KEY` secret on the `stock-search` Edge Function (`supabase secrets set PEXELS_API_KEY=...`).
+  The Photos tab shows itself only for signed-in members and only once the key works. Pixabay stays off (`PW.STOCK_PIXABAY` in `js/config.js`).
+- **Ads:** when AdSense is approved, fill `PW.ADS` in `js/config.js`. The Content-Security-Policy in `vercel.json` already allows the
+  usual Google ad hosts; if ads do not show, check the browser console for a blocked host and add it to `vercel.json`.
+- **New database limits** (see `supabase/schema.sql` section 8): contact form rate limits, 100 designs / 60 MB and 50 share links / 40 MB per member.
+
