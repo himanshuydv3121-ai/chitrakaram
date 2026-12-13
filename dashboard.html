@@ -6,6 +6,7 @@
 <title>My Designs | Chitrakaram</title>
 <meta name="description" content="Your saved photo edits and poster designs.">
 <link rel="canonical" href="https://chitrakaram.vercel.app/dashboard.html">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#F26A00">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Chitrakaram"><meta property="og:title" content="My Designs | Chitrakaram"><meta property="og:description" content="Your saved photo edits and poster designs."><meta property="og:url" content="https://chitrakaram.vercel.app/dashboard.html"><meta property="og:image" content="https://chitrakaram.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,6 +22,11 @@
 <section class="sec"><div class="wrap">
  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h1 style="font-size:1.8rem" id="hi">My designs</h1><p class="sub" style="margin:0">Your saved posters.</p></div><a class="btn pri" href="editor.html">New poster</a></div>
  <div class="dgrid" id="list" style="margin-top:24px"></div><p id="empty" style="color:var(--muted);display:none;margin-top:24px">No saved posters yet. Open a template, edit it and press Save.</p>
+ <div id="shWrap" hidden style="margin-top:44px">
+  <h2 style="font-size:1.35rem;margin:0 0 4px">Shared links</h2>
+  <p class="sub" style="margin:0">Anyone who has a link can view that snapshot. Revoke a link to stop sharing it.</p>
+  <div class="dgrid" id="shList" style="margin-top:16px"></div>
+ </div>
 </div></section>
 <script>document.addEventListener('DOMContentLoaded',async function(){
  var u=PW.auth.current();if(!u){location.replace('login.html?next=dashboard.html');return}
@@ -30,15 +36,28 @@
    var im=document.createElement('img');im.src=r.thumb;im.alt=r.name;var b=document.createElement('div');b.className='b';
    var s=document.createElement('strong');s.textContent=r.name;var sm=document.createElement('small');sm.textContent=new Date(r.updated).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
    var a=document.createElement('div');a.className='acts';var e=document.createElement('a');e.className='btn pri sm';e.textContent='Edit';e.href='editor.html?d='+encodeURIComponent(r.id);
-   var d=document.createElement('button');d.className='btn sec sm danger';d.textContent='Delete';d.onclick=async function(){if(confirm('Delete "'+r.name+'"? This cannot be undone.')){try{await PW.db.del(r.id)}catch(x){PW.toast(x.message)}load()}};
+   var d=document.createElement('button');d.className='btn sec sm danger';d.textContent='Delete';d.onclick=async function(){if(confirm('Delete "'+r.name+'"? Its shared links stop working too. This cannot be undone.')){try{await PW.db.del(r.id)}catch(x){PW.toast(x.message)}load();loadShares()}};
    a.append(e,d);b.append(s,sm,a);c.append(im,b);l.appendChild(c)})}
- load();
+ async function loadShares(){
+  if(!PW.db.listShares)return;
+  var rows;try{rows=await PW.db.listShares()}catch(x){PW.toast(x.message);return}
+  var w=PW.$('#shWrap'),l=PW.$('#shList');l.innerHTML='';w.hidden=!rows.length;
+  rows.forEach(function(r){var c=document.createElement('div');c.className='dcard';
+   var im=document.createElement('img');im.src=r.thumb||'';im.alt=r.name;var b=document.createElement('div');b.className='b';
+   var s=document.createElement('strong');s.textContent=r.name;var sm=document.createElement('small');sm.textContent='Shared '+new Date(r.created).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+   var a=document.createElement('div');a.className='acts';
+   var cp=document.createElement('button');cp.type='button';cp.className='btn pri sm';cp.textContent='Copy link';
+   cp.onclick=async function(){try{await navigator.clipboard.writeText(r.url);PW.toast('Link copied.')}catch(x){prompt('Copy this link:',r.url)}};
+   var rv=document.createElement('button');rv.type='button';rv.className='btn sec sm danger';rv.textContent='Revoke';
+   rv.onclick=async function(){if(!confirm('Revoke this link? Anyone using it will see "link not available". This cannot be undone.'))return;
+    try{await PW.db.revokeShare(r.token);PW.toast('Link revoked.')}catch(x){PW.toast(x.message)}loadShares()};
+   a.append(cp,rv);b.append(s,sm,a);c.append(im,b);l.appendChild(c)})}
+ load();loadShares();
 });</script>
 </main>
 <div id="site-footer"></div>
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<meta name="robots" content="noindex">
 <script src="js/cms.js"></script>
 </body></html>
