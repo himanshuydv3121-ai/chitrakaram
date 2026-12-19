@@ -1,6 +1,6 @@
 (function(){
 const PW=window.PW=window.PW||{};
-PW.CONFIG={name:'Chitrakaram',url:'https://chitrakaram.vercel.app',email:'hello@chitrakaram.in',formEndpoint:''};
+PW.CONFIG={name:'Chitrakaram',url:'https://chitrakaram.vercel.app',email:'chitrakaram21@gmail.com',formEndpoint:''};
 PW.$=(s,r=document)=>r.querySelector(s);
 PW.$$=(s,r=document)=>[...r.querySelectorAll(s)];
 PW.uid=()=>Math.random().toString(36).slice(2,9);
