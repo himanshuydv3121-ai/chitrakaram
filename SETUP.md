@@ -69,3 +69,7 @@ In Supabase open **Authentication -> Providers -> Email**.
 - The site is free for everyone, so there are no pricing or payment pages.
 - Text you edit with the owner tools is stored in the database. The page title and search-engine description of each page are not editable that way. Change those in the HTML files.
 - Visitors can design without an account, but nothing is stored for them. Download, Share and Save ask them to log in first. This is a convenience gate in the browser, not strict protection, because the poster is drawn on the visitor's own device.
+
+
+## Admin dashboard
+The admin page (`admin.html`) needs two things in Supabase: the SQL at the end of `supabase/schema.sql` (audit log and admin rights) and the Edge Function `supabase/functions/admin-users` (users, roles, suspend, delete). The function reads the service-role key from the server environment; it is never in the website code. To make an account admin: `update public.profiles set is_admin = true where email = 'you@example.com';`

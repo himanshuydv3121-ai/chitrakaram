@@ -217,3 +217,25 @@ language sql security definer set search_path = public as
 $$ select s.name, s.design, s.thumb from public.design_shares s where s.token = t $$;
 revoke execute on function public.get_shared_design(text) from public;
 grant execute on function public.get_shared_design(text) to anon, authenticated;
+
+-- 8. Admin dashboard support: audit log, and admin rights to remove content
+create table if not exists public.admin_audit (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  admin_id uuid,
+  admin_email text,
+  action text not null check (char_length(action) <= 60),
+  target text check (target is null or char_length(target) <= 200),
+  detail text check (detail is null or char_length(detail) <= 400)
+);
+alter table public.admin_audit enable row level security;
+drop policy if exists "audit admin read" on public.admin_audit;
+create policy "audit admin read" on public.admin_audit for select using (public.is_admin());
+drop policy if exists "audit admin insert" on public.admin_audit;
+create policy "audit admin insert" on public.admin_audit for insert with check (public.is_admin() and admin_id = auth.uid());
+drop policy if exists "designs admin delete" on public.designs;
+create policy "designs admin delete" on public.designs for delete using (public.is_admin());
+drop policy if exists "shares admin read" on public.design_shares;
+create policy "shares admin read" on public.design_shares for select using (public.is_admin());
+drop policy if exists "shares admin delete" on public.design_shares;
+create policy "shares admin delete" on public.design_shares for delete using (public.is_admin());
