@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirm your email | Chitrakaram</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F26A00">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap"><div class="card form-card" style="text-align:center">
+ <h1 style="font-size:1.6rem" id="ttl">Confirming your email…</h1>
+ <p class="sub" id="msg" role="status">One moment, please.</p>
+ <p class="err" id="err" role="alert" hidden></p>
+ <a class="btn pri" id="go" href="login.html" hidden>Continue</a>
+</div></div></section>
+<script>document.addEventListener('DOMContentLoaded',async function(){
+ var $=function(s){return document.querySelector(s)},P=new URLSearchParams(location.search),
+  th=P.get('token_hash'),ty=P.get('type'),ok=['signup','email','magiclink','email_change','invite'];
+ function fail(t){$('#ttl').textContent='We could not confirm your email';$('#msg').hidden=true;$('#err').textContent=t;$('#err').hidden=false;$('#go').textContent='Go to log in';$('#go').hidden=false;}
+ if(!PW.backend||!PW.backend.on)return fail('The site is not connected to its server right now. Please try again later.');
+ if(!th||ok.indexOf(ty)<0||!/^[\w-]{10,200}$/.test(th))return fail('This link is not complete. Open the latest email we sent you and tap the button again.');
+ try{
+  var r=await PW.backend.client.auth.verifyOtp({token_hash:th,type:ty});
+  if(r.error)throw r.error;
+  history.replaceState(null,'',location.pathname);
+  $('#ttl').textContent='Your email is confirmed';$('#msg').textContent='Welcome to Chitrakaram. Your free account is ready.';$('#go').textContent='Continue to my designs';$('#go').href='dashboard.html';$('#go').hidden=false;
+ }catch(e){
+  fail(/expired|invalid|used/i.test(e.message||'')?'This link has expired or was already used. Log in, or create the account again to get a new email.':'Something went wrong: '+(e.message||'please try again.'));
+ }
+});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+</body></html>
