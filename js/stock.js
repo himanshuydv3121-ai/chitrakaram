@@ -49,9 +49,9 @@ function boot(){
   /* Hidden until at least one source is switched on (its key is set on the server). Nothing broken is ever shown. */
   const tab=document.querySelector('.ed-tabs [data-tab="photos"]');if(tab)tab.hidden=true;
   /* Switched off for now: Pixabay images are not loading. Set PW.STOCK_ON=true (e.g. in config.js) to turn the Photos tab back on. */
-  if(PW.STOCK_ON===false)return;
+  if(!PW.STOCK_ON)return;
   (async()=>{try{const live=[];
-    for(const s2 of ['pexels','pixabay']){try{const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q:'',source:s2,page:1})});if(!r.ok)continue;const d=await r.json();if(!d.error&&d.items&&d.items.length){try{await relay(d.items[0].thumb);live.push(s2);}catch(e){}}}catch(e){}}
+    for(const s2 of ['pexels','pixabay']){try{const r=await fetch(url(),{method:'POST',headers:{'Content-Type':'application/json',apikey:PW.SUPABASE.key,Authorization:'Bearer '+PW.SUPABASE.key},body:JSON.stringify({q:'',source:s2,page:1})});if(!r.ok)continue;const d=await r.json();if(!d.error&&d.items)live.push(s2);}catch(e){}}
     if(!live.length)return;
     src=live[0];document.querySelectorAll('[data-panel=photos] [data-src]').forEach(b=>{b.hidden=live.indexOf(b.dataset.src)<0;b.classList.toggle('on',b.dataset.src===src);});
     if(tab)tab.hidden=false;}catch(e){}})();
