@@ -257,15 +257,16 @@ async function loadProjects(){const g=$('#projGrid'),m=$('#projMsg'),u=PW.auth.c
   m.textContent='Loading…';try{const rows=(await PW.db.byOwner(u.email)).sort((a,b)=>b.updated-a.updated);m.textContent=rows.length?'':'No saved designs yet. Press Save in the top bar.';
     rows.forEach(r=>{const b=document.createElement('button');b.type='button';b.title=r.name;const i=document.createElement('img');i.src=r.thumb||'';i.alt=r.name;b.appendChild(i);b.onclick=()=>{location.href='editor.html?d='+encodeURIComponent(r.id);};g.appendChild(b);});}catch(e){m.textContent='Could not load: '+(e.message||'try again');}}
 /* templates tab */
-let tf={cat:'',lang:'',q:''},tList=[],tShown=0;
+let tf={cat:'',lang:'',q:'',occ:'',size:'',color:'',view:'',pack:''},tList=[],tShown=0,tDx=null;
 $('#tCat').innerHTML='<option value="">All categories</option>'+PW.CATEGORIES.map(c=>`<option>${c[0]}</option>`).join('');
 $('#tLang').innerHTML='<option value="">All languages</option>'+Object.keys(PW.LANGS).map(k=>`<option value="${k}">${PW.LANGS[k].label}</option>`).join('');
 function tRender(reset){const g=$('#tGrid');if(reset){g.innerHTML='';tList=PW.filterTemplates(tf);tShown=0;}
   tList.slice(tShown,tShown+18).forEach(m=>g.appendChild(PW.thumb(m,loadTemplate)));tShown+=18;$('#tMore').style.display=tShown<tList.length?'block':'none';$('#tCount').textContent=tList.length.toLocaleString()+' templates';}
-$('#tCat').onchange=e=>{tf.cat=e.target.value;tRender(true);};$('#tLang').onchange=e=>{tf.lang=e.target.value;tRender(true);};
+$('#tCat').onchange=e=>{tf.cat=e.target.value;tf.occ='';if(tDx)tDx.refresh();tRender(true);};$('#tLang').onchange=e=>{tf.lang=e.target.value;tRender(true);};
+if(PW.discover&&$('#tDx'))tDx=PW.discover.mount($('#tDx'),tf,{compact:true,onChange:()=>{$('#tCat').value=tf.cat;$('#tLang').value=tf.lang;$('#tQ').value=tf.q;tRender(true);},onReset:()=>{}});
 $('#tQ').oninput=e=>{tf.q=e.target.value;tRender(true);};$('#tMore').onclick=()=>tRender(false);
 function setSizeSel(){const v=D.w+'x'+D.h;if(![...$('#sizeSel').options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=D.w+'×'+D.h;$('#sizeSel').appendChild(o);}$('#sizeSel').value=v;updSafe();}
-function loadTemplate(id){const d=PW.buildTemplate(id);const keep=D.id;const own=id.indexOf('m:')===0||id.indexOf('c:')===0;D=d;D.id=keep||D.id;selId=null;selIds=new Set();if(own)setSizeSel();else resizeTo(+$('#sizeSel').value.split('x')[0],+$('#sizeSel').value.split('x')[1],true);$('#dname').value=D.name;syncBg();commit();fit();refresh();buildProps();if(mobile())window.scrollTo({top:0,behavior:'smooth'});}
+function loadTemplate(id){const d=PW.buildTemplate(id);const keep=D.id;const own=id.indexOf('m:')===0||id.indexOf('c:')===0||id.indexOf('li:')===0;D=d;D.id=keep||D.id;selId=null;selIds=new Set();if(own)setSizeSel();else resizeTo(+$('#sizeSel').value.split('x')[0],+$('#sizeSel').value.split('x')[1],true);$('#dname').value=D.name;syncBg();commit();fit();refresh();buildProps();if(PW.templateLoaded)PW.templateLoaded(id);if(mobile())window.scrollTo({top:0,behavior:'smooth'});}
 $('#sizeSel').innerHTML=SIZES.map(s=>`<option value="${s[1]}x${s[2]}">${s[0]}</option>`).join('');
 function resizeTo(w,h,silent){if(w===D.w&&h===D.h)return;const fx=w/D.w,fy=h/D.h,fs=Math.min(fx,fy);
   D.layers.forEach(L=>{L.x*=fx;L.y*=fy;L.w*=fx;if(L.type==='text'){L.size*=fs;if(L.stroke)L.stroke.width*=fs;if(L.shadow){L.shadow.blur*=fs;L.shadow.x*=fs;L.shadow.y*=fs;}}else{L.h*=fy;if(L.radius)L.radius*=fs;if(L.stroke)L.stroke.width*=fs;}});
@@ -498,13 +499,13 @@ async function doShare(){
   PW.toast('Image downloaded. Attach it in WhatsApp.');
 }
 $('#shareBtn').onclick=doShare;
-async function doSave(){
-  if(needLogin('save'))return;const u=PW.auth.current();
-  selectLayer(null);const c=await renderOut(.3),t=document.createElement('canvas');t.width=360;t.height=Math.round(360*D.h/D.w);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-  try{await PW.db.put({id:D.id,owner:u.email,name:D.name||'Untitled poster',design:clone(D),thumb:t.toDataURL('image/jpeg',.75),updated:Date.now()});PW.toast('Saved to My designs ✓');if(E.onSaved)E.onSaved();}
-  catch(e){PW.toast('Could not save: '+(e.message||'please try again'),4000);}
+async function doSave(q){
+  const quiet=q===true;if(quiet){if(!PW.auth.current())return;}else if(needLogin('save'))return;const u=PW.auth.current();
+  if(!quiet)selectLayer(null);const c=await renderOut(.3),t=document.createElement('canvas');t.width=360;t.height=Math.round(360*D.h/D.w);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  try{await PW.db.put({id:D.id,owner:u.email,name:D.name||'Untitled poster',design:clone(D),thumb:t.toDataURL('image/jpeg',.75),updated:Date.now()});if(!quiet)PW.toast('Saved to My designs ✓');if(E.onSaved)E.onSaved();document.dispatchEvent(new Event('pw-saved'));return true;}
+  catch(e){if(!quiet)PW.toast('Could not save: '+(e.message||'please try again'),4000);return false;}
 }
-$('#saveBtn').onclick=doSave;
+$('#saveBtn').onclick=()=>doSave();
 window.addEventListener('resize',()=>{if(D)fit();});
 if('ResizeObserver' in window)new ResizeObserver(()=>{if(D)fit();}).observe(vp);
 
@@ -600,7 +601,7 @@ Object.assign(E,{
   setSel(ids){selIds=new Set(ids);selId=ids.length?ids[ids.length-1]:null;drawOverlay();buildProps();renderLayers();status();},
   setTab:t=>setTab(t),gOpen:id=>gOpen(id),fit:()=>fit(),zoom:p=>setZoom(p),setSizeSel:()=>setSizeSel(),syncBg:()=>syncBg(),
   addImage:(s,w,h,bg)=>addImage(s,w,h,bg),clone:o=>clone(o),movers:()=>movers(),
-  undo:()=>go(hpos-1),redo:()=>go(hpos+1),applyPreset:id=>applyPreset(id),
+  undo:()=>go(hpos-1),redo:()=>go(hpos+1),hist:()=>hist,go:n=>go(n),saveQuiet:()=>doSave(true),applyPreset:id=>applyPreset(id),
   menus:MENUS,renderMenus:()=>renderMenus(),
   renderOut:s=>renderOut(s),fname:e=>fname(e),dl:(b,n)=>dl(b,n),blobOf:(c,t,q)=>blobOf(c,t,q),loadJsPdf:()=>loadJsPdf(),needLogin:w=>needLogin(w),exportAs:(k,s)=>exportAs(k,s),
   toggle(k){if(k==='grid')gridOn=!gridOn;else if(k==='snap')snapOn=!snapOn;else if(k==='guides')guidesOn=!guidesOn;drawOverlay();return k==='grid'?gridOn:k==='snap'?snapOn:guidesOn;},
@@ -609,7 +610,7 @@ Object.assign(E,{
   /* anything that changes the document calls this so autosave can follow */
   onChange:null
 });
-const _commit=commit;commit=function(){_commit();if(E.onChange)E.onChange();};
+const _commit=commit;commit=function(){_commit();if(E.onChange)E.onChange();document.dispatchEvent(new Event('pw-change'));};
 
 /* ---------- init ---------- */
 async function init(){
@@ -628,7 +629,7 @@ async function init(){
   const pr=PW.prefs();if(!P.get('d')&&!P.get('draft')&&!P.get('open')&&!P.get('t')&&!P.get('tpl')){const z=String(pr.size||'').split('x').map(Number);if(z[0]>=50&&z[1]>=50&&(z[0]!==D.w||z[1]!==D.h))resizeTo(z[0],z[1],true);}
   if(pr.quality&&$('#expScale'))$('#expScale').value=pr.quality;if(pr.rulers===false)stage.classList.add('noruler');if(pr.grid)gridOn=true;
   setSizeSel();
-  $('#dname').value=D.name||'';swatches();syncBg();buildGroups();tRender(true);setTab('templates');commit();fit();refresh();buildProps();setTool('move');
+  $('#dname').value=D.name||'';swatches();syncBg();buildGroups();tRender(true);setTab('templates');commit();fit();refresh();buildProps();setTool('move');if(P.get('t')&&PW.templateLoaded)PW.templateLoaded(P.get('t'),true);
   if(fromDraft)PW.toast('Welcome! Your design is ready. Press Export.',4000);
   if(pendingAct)setTimeout(()=>{const im=D.layers.find(l=>l.type==='image'||l.type==='slot');if(im){selId=im.id;selIds=new Set([im.id]);refresh();buildProps();}
     const A={enhance:()=>E.autoEnhance&&E.autoEnhance(),filters:()=>{setTab('templates');gOpen('filters');},adjust:()=>gOpen('adjust'),retouch:()=>{setTool('retouch');gOpen('retouch');},crop:()=>setTool('crop'),remove:()=>gOpen('remove'),resize:()=>E.openCanvasSize&&E.openCanvasSize()};

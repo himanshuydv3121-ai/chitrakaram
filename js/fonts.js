@@ -43,13 +43,13 @@ const links={};
 function addLink(name){
   if(links[name])return;links[name]=1;
   const l=document.createElement('link');l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+'&display=swap';
+  const ax=PW.FONT_AXES&&PW.FONT_AXES[name];l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+(ax?':wght@'+ax:'')+'&display=swap';
   document.head.appendChild(l);
 }
 PW.loadFont=function(name,text){
   if(!name)return Promise.resolve();
   addLink(name);
-  const p=document.fonts?document.fonts.load('400 40px "'+name+'"',text||'Aa'):Promise.resolve();
+  const p=document.fonts?Promise.all([document.fonts.load('400 40px "'+name+'"',text||'Aa')].concat(PW.FONT_AXES&&PW.FONT_AXES[name]?[document.fonts.load('700 40px "'+name+'"',text||'Aa')]:[])):Promise.resolve();
   return Promise.race([p,new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
 };
 PW.preloadGroup=function(id){const g=PW.FONT_GROUPS.find(g=>g.id===id);if(g)g.fonts.forEach(addLink);};

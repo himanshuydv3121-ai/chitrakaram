@@ -65,7 +65,14 @@ add('uploads','Uploads and drag and drop','Assets','Drop files onto the canvas o
 add('stock','Stock photos (Pexels and Pixabay)','Assets','Search free photos, click or drag into the design. Switched off for now: Pixabay previews are not loading. Needs Pixabay approval or the Pexels key','planned','Pexels API, Pixabay API','Photos tab','Edge Function stock-search (keys are secrets)','auto');
 add('stockvid','Stock video','Assets','Video layers are not supported yet','planned','','','','none');
 add('music','Music and audio','Assets','Needs a licensed audio source and audio export','skipped','','','','none');
-add('brandkit','Brand kit','Assets','Saved colours, fonts and logos','planned','','','Supabase','none');
+add('brandkit','Brand kit','Assets','Save your logo, colours and fonts once, then apply them to any template (optionally automatically). Stored on this device','working','','Editor > Brand tab','','auto');
+add('tfilters','Template filters: occasion, language, size, colour','Templates','Filter templates by occasion, language, size and colour, with the filters kept in the page address','working','','Templates page and editor Templates tab','','auto');
+add('tfav','Favourites and recently used templates','Templates','Star a template to keep it, and reopen recently used ones. Syncs across devices after login','working','','Star on every template card','Supabase (profile settings)','auto');
+add('tpacks','Template packs','Templates','Related templates grouped, e.g. LinkedIn Productivity with 10 sections','working','','Templates page > Packs','','auto');
+add('linkedin','LinkedIn post templates (100)','Templates','100 editable LinkedIn cards on AI and digital productivity (1080x1350)','working','','Templates > Packs > LinkedIn Productivity','','auto');
+add('fest','Festival calendar','Templates','Homepage promotes templates for the next Indian festivals and events. Moving festival dates need a yearly update in js/festivals.js','working','','Homepage > Coming up','','auto');
+add('qedit','Quick edit on phones','Core','Tap a text block, type, Download: three taps','working','','Phone editor, top bar toggle','','auto');
+add('vhist','Version history','Core','Browse this session\'s undo steps and restore saved versions; warns before leaving with unsaved work; quiet cloud re-save for designs in My designs','working','IndexedDB','Top bar > History','Supabase (My designs)','auto');
 add('mockup','Mockups','Assets','Place a design on a device or product','planned','','','','none');
 add('grids','Collage grids','Assets','Photo collage layouts','working','','Collage page','','auto');
 /* workspace */

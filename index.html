@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/ux.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Chitrakaram", "url": "https://chitrakaram.vercel.app", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": "Free photo editor plus poster designer: photo editing, collages, batch editing and thousands of poster templates."}</script>
 </head>
 <body data-page="home" class="">
@@ -48,6 +48,10 @@
  </div>
 </div></section>
 
+<section class="sec" id="festSec"><div class="wrap">
+ <h2>Coming up</h2><p class="sub">Festivals and events in the next few weeks, with templates ready to edit.</p>
+ <div class="fests" id="fests"></div>
+</div></section>
 <section class="sec"><div class="wrap">
  <h2 data-cms="index.3">Pick your occasion</h2><p data-cms="index.4" class="sub">Nine categories, more than sixty occasions, each in many languages and colour themes.</p>
  <div class="grid g4"><a class="cat" href="templates.html?cat=Festivals"><span>🪔</span>Festivals</a><a class="cat" href="templates.html?cat=Celebrations"><span>🎂</span>Celebrations</a><a class="cat" href="templates.html?cat=Business"><span>🛍️</span>Business</a><a class="cat" href="templates.html?cat=Education"><span>🎓</span>Education</a><a class="cat" href="templates.html?cat=Social"><span>🌱</span>Social</a><a class="cat" href="templates.html?cat=Sports"><span>🏏</span>Sports</a><a class="cat" href="templates.html?cat=Quotes"><span>💬</span>Quotes</a><a class="cat" href="templates.html?cat=Religious"><span>🙏</span>Religious</a><a class="cat" href="templates.html?cat=Entertainment"><span>🎶</span>Entertainment</a><a class="cat" href="templates.html?cat=YouTube%20Thumbnails"><span>▶️</span>YouTube Thumbnails</a><a class="cat" href="templates.html?cat=Photo%20Posters"><span>📸</span>Photo Posters</a><a class="cat" href="templates.html?cat=Profile%20Pictures"><span>🙂</span>Profile Pictures</a><a class="cat" href="templates.html?cat=Flyers"><span>📄</span>Flyers</a><a class="cat" href="templates.html?cat=Social%20Media"><span>📱</span>Social Media</a><a class="cat" href="templates.html?cat=Logos"><span>✒️</span>Logos</a><a class="cat" href="templates.html?cat=Link%20in%20Bio"><span>🔗</span>Link in Bio</a><a class="cat" href="templates.html?cat=Cards"><span>💌</span>Cards</a><a class="cat" href="templates.html?cat=Flashcards"><span>🧠</span>Flashcards</a><a class="cat" href="templates.html?cat=Anime"><span>⚡</span>Anime</a><a class="cat" href="templates.html?cat=Sketch"><span>✏️</span>Sketch</a><a class="cat" href="templates.html?cat=Wallpapers"><span>🌌</span>Wallpapers</a></div>
@@ -85,6 +89,7 @@
   bn.appendChild(d)});
  var bc=document.getElementById('bentoCount');if(bc)bc.textContent=(Math.floor(all.length/1000)*1000).toLocaleString('en-IN')+'+';
  var tr=document.getElementById('trend');PW.filterTemplates({sort:'liked'}).filter(function(m){return !PW.isWide(m)}).slice(0,12).forEach(function(m){tr.appendChild(PW.thumb(m,open))});
+ PW.mountFestivals(document.getElementById('fests'),{n:6});
  document.getElementById('totalCount').textContent=all.length.toLocaleString('en-IN');
 })});</script>
 </main>
@@ -92,7 +97,7 @@
 <script src="js/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
-<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/carousels.js"></script><script src="js/stillform.js"></script>
+<script src="js/fonts.js"></script><script src="js/render.js"></script><script src="js/templates.js"></script><script src="js/modern.js"></script><script src="js/modern2.js"></script><script src="js/modern3.js"></script><script src="js/carousels.js"></script><script src="js/stillform.js"></script><script src="js/linkedin.js"></script><script src="js/discover.js"></script><script src="js/festivals.js"></script>
 <script src="js/cms.js"></script>
 <script src="js/photo.js"></script><script>(function(){const z=document.getElementById('homeDz'),f=document.getElementById('homeFi'),e=document.getElementById('homeErr');if(!z||!window.PW||!PW.dropZone)return;
 PW.dropZone(z,f,async fs=>{e.hidden=true;try{await PW.openPhoto(fs[0],'');}catch(x){e.textContent=x.message;e.hidden=false;}},false);})();</script>
