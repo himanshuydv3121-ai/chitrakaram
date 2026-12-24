@@ -18,5 +18,7 @@ Full steps are in [SETUP.md](SETUP.md).
 - `js/`: editor, template engine, fonts, Supabase client, owner text editing
 - `js/discover.js`: template filters, favourites, recently used, packs. `js/linkedin.js`: the 100 LinkedIn templates
 - `js/festivals.js`: homepage festival calendar. **Lunar festival dates (Diwali, Holi, Eid...) are listed for 2027 only: update `MOVING` once a year** (a console warning appears when the list runs out)
+- `js/toolsearch.js`: editor "Find a tool" (Ctrl+K) index and navigation
+- `js/manual-data.js`, `js/manual.js`: user manual on About (EN/HI). After editing the text run `node scripts/make-manual-pdf.js` to regenerate `manual/*.pdf`
 - `js/brandkit.js`, `js/quickedit.js`, `js/history.js`: editor brand kit, phone quick edit, version history
 - `supabase/`: database schema and the optional email-alert function

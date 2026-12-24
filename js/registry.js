@@ -86,6 +86,8 @@ add('project','Project files','Export and share','Save and open .chitrakaram pro
 add('cloud','Cloud save and My designs','Export and share','Save designs to your account and open them on any device','working','Supabase','Top bar','Supabase tables + RLS','manual');
 add('publish','Publish as template','Export and share','Share a design as a member template','working','Supabase','Top bar','Supabase + RLS','manual');
 add('share','Share link','Export and share','View-only link to a snapshot, with Edit my own copy','working','Supabase','Top bar','Supabase table design_shares + RPC','manual');
+add('toolsearch','Find a tool','Core','Search every tool and get its path; opens the panel and highlights the control','working','','Top bar / Ctrl+K','','auto');
+add('manual','User manual','Core','English and Hindi guide on About, with printable PDFs','working','','About page','manual/*.pdf from scripts/make-manual-pdf.js','manual');
 add('likes','Template likes','Export and share','Like templates','working','Supabase','Template cards','Supabase + RLS','manual');
 /* AI */
 PW.registry=R;

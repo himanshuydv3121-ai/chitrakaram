@@ -517,7 +517,7 @@ const MENUS=[
  ['Image',[['Crop canvas',()=>setTool('crop'),'C'],['Resize canvas…',()=>{gOpen('essentials');$('#rsW',groupsEl).focus();}],'-',['Rotate canvas 90° ↻',()=>rotateCanvas(1)],['Rotate canvas 90° ↺',()=>rotateCanvas(-1)],['Flip canvas horizontally',()=>flipCanvas('h')],['Flip canvas vertically',()=>flipCanvas('v')],'-',['Adjustments',()=>gOpen('adjust')],['Filters',()=>gOpen('filters')]]],
  ['Layer',[['New paint layer',()=>{E.newPaintLayer();commit();refresh();buildProps();}],['Add heading',()=>$('#addHead').click()],['Add rectangle',()=>$('#addRect').click()],['Add photo frame',()=>{setTab('frames');}],'-',['Group selected',()=>groupSel(true),'Ctrl G'],['Ungroup',()=>groupSel(false)],['Bring forward',()=>{const L=getSel();if(!L)return;const i=D.layers.indexOf(L);if(i<D.layers.length-1){[D.layers[i],D.layers[i+1]]=[D.layers[i+1],D.layers[i]];commit();draw();renderLayers();}}],['Send backward',()=>{const L=getSel();if(!L)return;const i=D.layers.indexOf(L);if(i>0){[D.layers[i],D.layers[i-1]]=[D.layers[i-1],D.layers[i]];commit();draw();renderLayers();}}],['Show / hide layer',()=>{const L=getSel();if(L){L.hidden=!L.hidden;commit();draw();renderLayers();}}],['Lock / unlock layer',()=>{const L=getSel();if(L){L.locked=!L.locked;commit();renderLayers();}}]]],
  ['View',[['Zoom in',()=>$('#zIn').click(),'Ctrl +'],['Zoom out',()=>$('#zOut').click(),'Ctrl −'],['Fit to screen',()=>setZoom(null),'Ctrl 0'],['Actual size (100%)',()=>setZoom(100),'Ctrl 1'],'-',['Toggle rulers',()=>{stage.classList.toggle('noruler');setTimeout(()=>{fit();},0);}],['Toggle grid',()=>{gridOn=!gridOn;drawOverlay();}]]],
- ['Help',[['Keyboard shortcuts',()=>PW.toast('V Move · C Crop · M Select · B Brush · E Eraser · T Text · U Shape · R Retouch · [ ] brush size · Space+drag pan · Ctrl+K commands',7000)],['About the effects',()=>PW.toast('Adjust, Filters and Effects apply to the selected layer and can be undone.',5000)]]]
+ ['Help',[['User manual\u2026',()=>window.open('about.html#manual','_blank')],['Find a tool (Ctrl+K)',()=>{const b=document.getElementById('cmdOpen');b&&b.click();}],['Keyboard shortcuts',()=>PW.toast('V Move · C Crop · M Select · B Brush · E Eraser · T Text · U Shape · R Retouch · [ ] brush size · Space+drag pan · Ctrl+K commands',7000)],['About the effects',()=>PW.toast('Adjust, Filters and Effects apply to the selected layer and can be undone.',5000)]]]
 ];
 function renderMenus(){$('#menubar').innerHTML=MENUS.map((m,i)=>`<div class="mn" data-m="${i}"><button type="button">${m[0]}</button><div class="mnpop">${m[1].map((x,j)=>x==='-'?'<hr>':`<button type="button" data-i="${j}">${x[0]}${x[2]?'<kbd>'+x[2]+'</kbd>':''}</button>`).join('')}</div></div>`).join('');}
 renderMenus();
@@ -572,11 +572,12 @@ function buildCmds(){
   return c;
 }
 function cmdRender(){const q=cmdQ.value.toLowerCase().trim();
-  const list=cmds.filter(x=>!q||(x.t+' '+x.k).toLowerCase().includes(q)).slice(0,40);cmdList.innerHTML='';
+  let list=cmds.filter(x=>!q||(x.t+' '+x.k).toLowerCase().includes(q));cmdList.innerHTML='';
+  const tl=PW.toolSearch&&q.length>1?PW.toolSearch.query(q):[];if(tl.length)list=tl.concat(list.filter(c=>!tl.some(t=>t.norm===c.t.toLowerCase())));list=list.slice(0,40);
   if(q.length>1)list.push({t:'Search templates for “'+cmdQ.value.trim()+'”',k:'',f:()=>{$('#tQ').value=cmdQ.value.trim();tf.q=cmdQ.value.trim();tRender(true);setTab('templates');},hint:'templates'});
   cmdSel=Math.min(cmdSel,Math.max(0,list.length-1));cmdList._items=list;
   if(!list.length){cmdList.innerHTML='<li class="none">No match</li>';return;}
-  list.forEach((x,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.className=i===cmdSel?'on':'';li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x.t;li.lastChild.textContent=x.hint||'';li.onclick=()=>cmdRun(x);cmdList.appendChild(li);});
+  list.forEach((x,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.className=i===cmdSel?'on':'';li.innerHTML='<span></span><small></small>';li.firstChild.textContent=x.t;if(x.path){const pp=document.createElement('i');pp.className='cmdp';pp.textContent=x.path;li.firstChild.appendChild(pp);}li.lastChild.textContent=x.hint||'';li.onclick=()=>cmdRun(x);cmdList.appendChild(li);});
 }
 function cmdRun(x){cmdClose();x.f();}
 function cmdOpen(){cmds=buildCmds();cmdQ.value='';cmdSel=0;cmdk.classList.add('open');cmdRender();setTimeout(()=>cmdQ.focus(),0);}

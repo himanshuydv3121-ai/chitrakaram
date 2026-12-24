@@ -88,3 +88,59 @@ dialog.hs::backdrop{background:rgba(0,0,0,.55)}
 .hs-snap img{width:56px;height:70px;object-fit:cover;border-radius:8px;background:var(--bg2)}
 .hs-snap div{flex:1;display:grid}.hs-snap span{color:var(--muted);font-size:.8rem}
 .hs-f{margin-top:12px;display:flex;justify-content:flex-end}
+/* editor: find a tool */
+body.ed-page .cmdbtn span{display:inline}
+body.ed-page .cmdbtn{min-width:0;flex:0 1 auto}
+.cmdk li{flex-wrap:wrap}.cmdk li>span{display:grid;gap:1px;min-width:0}.cmdk li .cmdp{font-style:normal;font-size:.74rem;color:var(--muted);white-space:normal}
+.ts-hl{outline:3px solid var(--brand,#e8590c)!important;outline-offset:3px;border-radius:8px;animation:tsPulse 1s ease-in-out 4;position:relative;z-index:5}
+@keyframes tsPulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--brand,#e8590c) 30%,transparent)}}
+@media (prefers-reduced-motion:reduce){.ts-hl{animation:none}}
+body.ed-page .cmdbtn{white-space:nowrap}
+body.ed-page .cmdbtn span{white-space:nowrap}
+.cmdk li small{white-space:nowrap}
+@media (pointer:coarse){.cmdbtn kbd,body.ed-page .cmdbtn kbd{display:none}}
+/* user manual (About page) */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#manual{padding:40px 0;border-top:1px solid var(--line)}
+#manual[lang=hi],#manual[lang=hi] *{font-family:'Noto Sans Devanagari',var(--font),sans-serif}
+.mn-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.mn-head h2{margin:0 0 4px}.mn-sub{margin:0;color:var(--muted)}
+.mn-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mn-lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mn-lang button{min-height:40px;padding:6px 16px;border:0;background:var(--bg2);color:var(--ink);font-weight:600;cursor:pointer}
+.mn-lang button[aria-pressed=true]{background:var(--brand);color:var(--onbrand,#fff)}
+.mn-search{display:block;margin:18px 0 4px}
+.mn-search input{width:100%;box-sizing:border-box;min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1rem}
+.mn-count{min-height:1.2em;margin:4px 2px 12px;color:var(--muted);font-size:.85rem}
+.mn-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.mn-toc{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mn-toc h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mn-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mn-toc a{display:block;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.mn-toc a:hover{background:var(--bg2)}
+.mn-sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 16px;scroll-margin-top:90px}
+.mn-sec h3{margin:0 0 10px;font-size:1.2rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mn-n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--onbrand,#fff);font-size:.85rem}
+.mn-sec h3 + *{margin-top:0}.mn-sec h3~h3{font-size:1rem;margin:14px 0 6px}
+.mn-sec ul,.mn-sec ol{padding-left:1.3em;margin:8px 0}.mn-sec li{margin:5px 0}
+.mn-sec kbd{font:600 .78rem monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg2)}
+.mn-sec table{width:100%;border-collapse:collapse;font-size:.92rem;display:block;overflow-x:auto}
+.mn-sec th,.mn-sec td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mn-sec th{background:var(--bg2)}
+.mn-sec dt{font-weight:700;margin-top:12px}.mn-sec dd{margin:2px 0 0}
+.mn-top{margin:12px 0 0;font-size:.85rem}
+.mn-none{text-align:center;color:var(--muted);padding:24px}
+@media (max-width:860px){.mn-grid{grid-template-columns:minmax(0,1fr)}.mn-toc{position:static;max-height:none}}
+/* print: the manual only (used to make the PDFs) */
+.mn-cover{display:none}
+body.print-manual #site-header,body.print-manual #site-footer,body.print-manual .hdr,body.print-manual footer,body.print-manual #aboutMain{display:none!important}
+body.print-manual .mn-tools,body.print-manual .mn-search,body.print-manual .mn-count,body.print-manual .mn-top{display:none}
+body.print-manual .mn-toc{position:static;max-height:none}
+body.print-manual .mn-toc a{display:block}
+body.print-manual .mn-cover{display:block;text-align:center;padding:70px 0 40px;page-break-after:always}
+body.print-manual .mn-cover h1{font-size:2.6rem;margin:10px 0}
+body.print-manual .mn-cover-mark{font-size:1.3rem;color:var(--brand)}
+body.print-manual .mn-grid{display:block}
+body.print-manual .mn-sec{break-inside:avoid-page;page-break-inside:avoid;margin-bottom:14px;border-radius:8px}
+body.print-manual .mn-sec:has(table){break-inside:auto;page-break-inside:auto}
+body.print-manual{background:#fff!important;color:#111!important}
