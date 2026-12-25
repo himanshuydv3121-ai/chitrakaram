@@ -33,6 +33,17 @@ PW.auth={
     if(r.error)throw new Error(nice(r.error));
     const p=await profile(r.data.user);cache(r.data.user,p);return{email:r.data.user.email,name:(p&&p.name)||''};
   },
+  async google(next){
+    try{sessionStorage.setItem('pw_next',next||'dashboard.html');}catch(e){}
+    const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')+'login.html',queryParams:{prompt:'select_account'}}});
+    if(r.error)throw new Error(nice(r.error));
+  },
+  // call on the login page after Google sends the person back; resolves true when a session is ready
+  async finishOAuth(){
+    const r=await sb.auth.getSession();
+    if(!r.data||!r.data.session)return false;
+    const u=r.data.session.user;cache(u,await profile(u));return true;
+  },
   async logout(){try{await sb.auth.signOut();}catch(e){}cache(null);}
 };
 // keep the cached session fresh (token refresh, sign-out in another tab)
