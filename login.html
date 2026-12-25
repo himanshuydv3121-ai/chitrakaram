@@ -29,9 +29,14 @@
   <div class="fld" id="nm" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
   <div class="fld"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
   <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <div class="rowlnk" id="fgRow"><span></span><button class="lnk" type="button" id="fg">Forgot password?</button></div>
+  <label class="tick" id="tk" hidden><input type="checkbox" id="terms"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
   <p class="err" id="err" role="alert"></p>
+  <p class="msgok" id="okm" role="status" hidden></p>
   <button class="btn pri" style="width:100%" id="go">Log in</button>
+  <p id="rsRow" hidden style="margin:10px 0 0;font-size:.88rem;color:var(--muted)">Did not get the email? <button class="lnk" type="button" id="rs">Resend confirmation email</button></p>
  </form>
+ <p id="gNote" style="color:var(--muted);font-size:.78rem;margin:8px 0 0" hidden>By continuing with Google you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
  <p style="color:var(--muted);font-size:.82rem;margin:14px 0 0">Your designs are saved to your account so you can open them on any device.</p>
 </div></div></section>
 <script>document.addEventListener('DOMContentLoaded',function(){
@@ -40,20 +45,36 @@
  var oauthBack=/[?&]code=|access_token=|error_description=/.test(location.search+location.hash);
  try{var sn=sessionStorage.getItem('pw_next');if(sn&&/^[\w\-.?=&%]+$/.test(sn)&&!P.get('next'))next=sn}catch(e){}
  if(!oauthBack&&PW.auth.current())location.replace(next);
- var $=PW.$;function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakaram':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent=''}
+ var $=PW.$;var pwf=PW.pwField($('#pw'),{hint:true});pwf.show(false);
+ function okm(t){$('#okm').textContent=t||'';$('#okm').hidden=!t}
+ function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakaram':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent='';okm('');$('#rsRow').hidden=true;$('#tk').hidden=!s;$('#fgRow').hidden=s;pwf.show(s)}
  $('#tLogin').onclick=function(){mode(false)};$('#tSign').onclick=function(){mode(true)};if(P.get('mode')==='signup')mode(true);if(P.get('why'))$('#why').hidden=false;
  if(PW.backend&&PW.backend.on&&PW.auth.google){$('#gg').hidden=false;$('#or').hidden=false;
   $('#gg').onclick=async function(){$('#err').textContent='';try{await PW.auth.google(next)}catch(x){$('#err').textContent=x.message}};
   if(oauthBack){var q=new URLSearchParams(location.search.slice(1)||location.hash.slice(1)),ed=q.get('error_description');
    if(ed){$('#err').textContent='Google sign-in did not finish: '+ed.replace(/\+/g,' ')+'. Please try again.';history.replaceState(null,'',location.pathname)}
    else{$('#go').disabled=true;$('#gg').disabled=true;$('#err').textContent='';PW.auth.finishOAuth().then(function(ok){if(ok){try{sessionStorage.removeItem('pw_next')}catch(e){}location.replace(next)}else{$('#go').disabled=false;$('#gg').disabled=false;$('#err').textContent='Google sign-in did not finish. Please try again.';history.replaceState(null,'',location.pathname)}})}}}
- $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');b.disabled=true;
-  try{if(sign)await PW.auth.signup($('#name').value,$('#email').value,$('#pw').value);else await PW.auth.login($('#email').value,$('#pw').value);location.href=next}
-  catch(x){$('#err').textContent=x.message}b.disabled=false};
+ var cool=0,coolT=null;function cooldown(btn,label,secs){clearInterval(coolT);var n=secs;btn.disabled=true;btn.textContent=label+' ('+n+'s)';coolT=setInterval(function(){n--;if(n<=0){clearInterval(coolT);btn.disabled=false;btn.textContent=label}else btn.textContent=label+' ('+n+'s)'},1000)}
+ var backendOn=!!(PW.backend&&PW.backend.on&&PW.auth.resend);
+ if(!backendOn){$('#fgRow').hidden=true}else{$('#gNote').hidden=false}
+ $('#fg').onclick=async function(){$('#err').textContent='';okm('');var em=$('#email').value;
+  if(!/^\S+@\S+\.\S+$/.test((em||'').trim())){$('#err').textContent='Type your email address above first, then press Forgot password.';$('#email').focus();return}
+  var b=$('#fg');b.disabled=true;try{await PW.auth.forgot(em);okm('If an account exists for that email, we have sent a link to reset the password. Check your inbox and spam folder.');cooldown(b,'Forgot password?',60)}catch(x){$('#err').textContent=x.message;b.disabled=false}};
+ $('#rs').onclick=async function(){$('#err').textContent='';var b=$('#rs');b.disabled=true;
+  try{await PW.auth.resend($('#email').value);okm('Confirmation email sent again. Check your inbox and spam folder.');cooldown(b,'Resend confirmation email',60)}catch(x){$('#err').textContent=x.message;b.disabled=false}};
+ $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');$('#err').textContent='';okm('');$('#rsRow').hidden=true;
+  if(sign){if(!PW.pwOk($('#pw').value)){$('#err').textContent=PW.pwError;$('#pw').focus();return}
+   if(!$('#terms').checked){$('#err').textContent='Please tick the box to agree to the Terms and Privacy Policy.';return}}
+  b.disabled=true;
+  try{var r;if(sign)r=await PW.auth.signup($('#name').value,$('#email').value,$('#pw').value);else r=await PW.auth.login($('#email').value,$('#pw').value);
+   if(r&&r.pending){okm('Account created! We sent a confirmation link to '+r.email+'. Click it, then log in. Check your spam folder too.');$('#rsRow').hidden=false;cooldown($('#rs'),'Resend confirmation email',60)}
+   else location.href=next}
+  catch(x){$('#err').textContent=x.message;if(/confirm your email/i.test(x.message))$('#rsRow').hidden=false}b.disabled=false};
 });</script>
 </main>
 <div id="site-footer"></div>
 <script src="js/app.js"></script>
+<script src="js/authkit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
 <meta name="robots" content="noindex">

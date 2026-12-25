@@ -20,7 +20,7 @@
 <main id="main">
 <section class="sec"><div class="wrap st">
  <div class="st-h"><div><h1 style="font-size:1.8rem">Settings</h1><p class="sub" style="margin:0">Make Chitrakaram look and work the way you like. Saved to your account, so it follows you to any device.</p></div><button class="btn sec" id="stLogout" type="button">Log out</button></div>
- <nav class="st-nav" aria-label="Settings sections"><a href="#profile">Profile</a><a href="#look">Look &amp; feel</a><a href="#editor">Editor</a><a href="#keys">Shortcuts</a><a href="#mine">My templates</a><a href="#account">Account</a></nav>
+ <nav class="st-nav" aria-label="Settings sections"><a href="#profile">Profile</a><a href="#look">Look &amp; feel</a><a href="#editor">Editor</a><a href="#keys">Shortcuts</a><a href="#mine">My templates</a><a href="#security">Password</a><a href="#account">Account</a></nav>
 
  <div class="card st-c" id="profile"><h2>Profile</h2>
   <div class="fld"><label for="pName">Display name</label><div class="st-row"><input id="pName" maxlength="60" autocomplete="name"><button class="btn pri sm" id="pSave" type="button">Save name</button></div></div>
@@ -72,6 +72,17 @@
   <a class="btn pri sm" href="editor.html" style="margin-top:10px">Open editor</a>
  </div>
 
+ <div class="card st-c" id="security" hidden><h2>Change password</h2>
+  <p class="sub" style="margin-top:0" id="cpSub">Use a long password you do not use anywhere else.</p>
+  <form id="cpForm" novalidate style="max-width:420px">
+   <div class="fld" id="cpCurF"><label for="cpCur">Current password</label><input id="cpCur" type="password" autocomplete="current-password"></div>
+   <div class="fld"><label for="cpNew">New password</label><input id="cpNew" type="password" autocomplete="new-password"></div>
+   <div class="fld"><label for="cpNew2">Type the new password again</label><input id="cpNew2" type="password" autocomplete="new-password"></div>
+   <p class="err" id="cpErr" role="alert"></p><p class="msgok" id="cpOk" role="status" hidden></p>
+   <button class="btn pri" id="cpGo" type="submit">Save new password</button>
+  </form>
+ </div>
+
  <div class="card st-c st-danger" id="account"><h2>Account</h2>
   <div class="st-act"><div><strong>Log out</strong><small>Sign out on this device.</small></div><button class="btn sec" id="acLogout" type="button">Log out</button></div>
   <div class="st-act"><div><strong>Reset account</strong><small>Deletes all your saved designs and published templates, removes your likes and restores default settings. You stay logged in.</small></div><button class="btn sec danger" id="acReset" type="button">Reset account…</button></div>
@@ -94,6 +105,15 @@
  $('#pSave').onclick=async function(){var n=$('#pName').value.trim();if(n.length<2)return PW.toast('Please enter your name.');
   if(sb){var r=await sb.from('profiles').update({name:n}).eq('id',u.id);if(r.error)return PW.toast('Could not save: '+r.error.message);}
   try{var c=JSON.parse(localStorage.getItem('pw_cur'));c.name=n;localStorage.setItem('pw_cur',JSON.stringify(c));}catch(e){}PW.toast('Name saved ✓');setTimeout(function(){location.reload()},500)};
+ /* change password */
+ if(sb&&PW.auth.setPassword&&PW.pwField){$('#security').hidden=false;
+  PW.pwField($('#cpCur'));PW.pwField($('#cpNew'),{hint:true});PW.pwField($('#cpNew2'));
+  PW.auth.hasPassword().then(function(h){if(!h){$('#cpCurF').hidden=true;$('#cpSub').textContent='You signed in with Google, so you have no password yet. Set one if you also want to log in with your email.'}});
+  $('#cpForm').onsubmit=async function(e){e.preventDefault();var b=$('#cpGo');$('#cpErr').textContent='';$('#cpOk').hidden=true;
+   var n=$('#cpNew').value;if(!PW.pwOk(n)){$('#cpErr').textContent=PW.pwError;return}
+   if(n!==$('#cpNew2').value){$('#cpErr').textContent='The two new passwords are not the same.';return}
+   b.disabled=true;try{await PW.auth.setPassword(n,$('#cpCur').value);$('#cpOk').textContent='Password changed ✓';$('#cpOk').hidden=false;$('#cpForm').reset();PW.$$('#cpForm input').forEach(function(i){i.dispatchEvent(new Event('input'))})}
+   catch(x){$('#cpErr').textContent=x.message}b.disabled=false}}
  /* look & feel */
  function sync(){var p=PW.prefs(),th=document.documentElement.dataset.theme;
   PW.$$('#stThemes button').forEach(function(b){b.classList.toggle('on',b.dataset.t===th)});
@@ -152,6 +172,7 @@
 </main>
 <div id="site-footer"></div>
 <script src="js/app.js"></script>
+<script src="js/authkit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script><script src="js/backend.js"></script>
 <meta name="robots" content="noindex">

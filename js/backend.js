@@ -6,12 +6,15 @@ if(!S.url||!S.key||!window.supabase)return;
 const sb=window.supabase.createClient(S.url,S.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 PW.backend={on:true,client:sb};
 const CK='pw_cur';
+function origin(){return location.origin+location.pathname.replace(/[^/]*$/,'');}
 function cache(u,prof){try{if(!u)localStorage.removeItem(CK);else localStorage.setItem(CK,JSON.stringify({id:u.id,email:u.email,name:(prof&&prof.name)||(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0],admin:!!(prof&&prof.is_admin)}));}catch(e){}}
 async function profile(u){const r=await sb.from('profiles').select('name,is_admin').eq('id',u.id).maybeSingle();return r.data||null;}
 function nice(e){const m=(e&&e.message)||'Something went wrong. Please try again.';
   if(/Invalid login/i.test(m))return 'Email or password is incorrect.';
   if(/already registered|already been registered/i.test(m))return 'An account with this email already exists. Log in instead.';
-  if(/Password should be/i.test(m))return 'Password must be at least 6 characters.';
+  if(/Password should be|weak password|password.*(characters|requirements)/i.test(m))return (PW.pwError||'Password is too weak.');
+  if(/same.*password|different from the old/i.test(m))return 'Choose a password you have not used before.';
+  if(/not confirmed/i.test(m))return 'Please confirm your email first. Use Resend confirmation email below.';
   if(/rate limit|too many/i.test(m))return 'Too many attempts. Please wait a minute and try again.';
   if(/fetch|network/i.test(m))return 'Cannot reach the server. Check your internet connection.';
   return m;}
@@ -22,11 +25,40 @@ PW.auth={
     email=email.trim().toLowerCase();name=name.trim();
     if(name.length<2)throw new Error('Please enter your name.');
     if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter a valid email address.');
-    if(pw.length<6)throw new Error('Password must be at least 6 characters.');
-    const r=await sb.auth.signUp({email,password:pw,options:{data:{name},emailRedirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')+'login.html'}});
+    if(!PW.pwOk(pw))throw new Error(PW.pwError);
+    const r=await sb.auth.signUp({email,password:pw,options:{data:{name},emailRedirectTo:origin()+'login.html'}});
     if(r.error)throw new Error(nice(r.error));
-    if(!r.data.session)throw new Error('Account created. Check your email and click the confirmation link, then log in.');
+    // an email that already has an account comes back with no identities and no error (Supabase hides it on purpose)
+    if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)throw new Error('An account with this email already exists. Log in instead, or use Forgot password.');
+    if(!r.data.session)return{pending:true,email,name};
     cache(r.data.user,{name});return{email,name};
+  },
+  async resend(email){
+    email=String(email||'').trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter your email address first.');
+    const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:origin()+'login.html'}});
+    if(r.error)throw new Error(nice(r.error));return true;
+  },
+  async forgot(email){
+    email=String(email||'').trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter your email address first.');
+    const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:origin()+'reset.html'});
+    if(r.error)throw new Error(nice(r.error));return true;
+  },
+  /* true when this account has an email+password login (Google-only accounts have none yet) */
+  async hasPassword(){const r=await sb.auth.getUser();const u=r.data&&r.data.user;
+    return !!(u&&(u.identities||[]).some(i=>i.provider==='email'));},
+  /* current is needed only if the account already has a password */
+  async setPassword(pw,current){
+    if(!PW.pwOk(pw))throw new Error(PW.pwError);
+    const g=await sb.auth.getUser();const u=g.data&&g.data.user;if(!u)throw new Error('Please log in again.');
+    if((u.identities||[]).some(i=>i.provider==='email')){
+      if(!current)throw new Error('Enter your current password.');
+      const c=await sb.auth.signInWithPassword({email:u.email,password:current});
+      if(c.error)throw new Error('Your current password is not correct.');
+    }
+    const r=await sb.auth.updateUser({password:pw});
+    if(r.error)throw new Error(nice(r.error));return true;
   },
   async login(email,pw){
     const r=await sb.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});

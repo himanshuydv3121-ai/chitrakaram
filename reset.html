@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset password | Chitrakaram</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body data-page="reset" class="">
+<a class="sr" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main">
+<section class="sec"><div class="wrap"><div class="card form-card">
+ <h1 style="font-size:1.6rem" id="ttl">Checking your link…</h1>
+ <p class="sub" id="msg" role="status">One moment, please.</p>
+ <form id="f" novalidate hidden>
+  <div class="fld"><label for="pw">New password</label><input id="pw" type="password" autocomplete="new-password" required></div>
+  <div class="fld"><label for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password" required></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn pri" style="width:100%" id="go">Save new password</button>
+ </form>
+ <p class="err" id="bad" role="alert" hidden></p>
+ <a class="btn pri" id="next" href="login.html" hidden style="margin-top:10px">Go to log in</a>
+</div></div></section>
+<script>document.addEventListener('DOMContentLoaded',async function(){
+ var $=PW.$,P=new URLSearchParams(location.search),th=P.get('token_hash'),ty=P.get('type');
+ var fromLink=/type=recovery/.test(location.hash)||(th&&ty==='recovery')||!!P.get('code')||/error_code=/.test(location.hash);
+ var hashErr=/error_code=|error_description=/.test(location.hash);
+ function bad(t){$('#ttl').textContent='This link cannot be used';$('#msg').hidden=true;$('#f').hidden=true;$('#bad').textContent=t;$('#bad').hidden=false;$('#next').textContent='Back to log in';$('#next').hidden=false}
+ if(!PW.backend||!PW.backend.on)return bad('The site is not connected to its server right now. Please try again later.');
+ var sb=PW.backend.client,ev=false;sb.auth.onAuthStateChange(function(e){if(e==='PASSWORD_RECOVERY')ev=true});
+ if(!fromLink)return bad('Open the reset link from the email we sent you. You can ask for a new one with Forgot password on the log in page.');
+ if(hashErr)return bad('This reset link has expired or was already used. Ask for a new one with Forgot password on the log in page.');
+ try{
+  if(th&&ty==='recovery'){var v=await sb.auth.verifyOtp({token_hash:th,type:'recovery'});if(v.error)throw v.error;history.replaceState(null,'',location.pathname)}
+  var ok=false;for(var i=0;i<20&&!ok;i++){var g=await sb.auth.getSession();ok=!!(g.data&&g.data.session);if(!ok)await new Promise(function(r){setTimeout(r,250)})}
+  if(!ok)throw new Error('expired');
+ }catch(e){return bad('This reset link has expired or was already used. Ask for a new one with Forgot password on the log in page.')}
+ $('#ttl').textContent='Choose a new password';$('#msg').textContent='Pick a password you have not used before.';$('#f').hidden=false;
+ PW.pwField($('#pw'),{hint:true});PW.pwField($('#pw2'));
+ $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');$('#err').textContent='';
+  var a=$('#pw').value;
+  if(!PW.pwOk(a)){$('#err').textContent=PW.pwError;return}
+  if(a!==$('#pw2').value){$('#err').textContent='The two passwords are not the same.';return}
+  b.disabled=true;
+  try{var r=await sb.auth.updateUser({password:a});if(r.error)throw r.error;
+   try{await PW.auth.finishOAuth()}catch(x){}
+   $('#ttl').textContent='Password changed';$('#msg').hidden=false;$('#msg').textContent='Your new password is ready. You are logged in.';$('#f').hidden=true;$('#next').textContent='Continue to my designs';$('#next').href='dashboard.html';$('#next').hidden=false}
+  catch(x){var m=(x&&x.message)||'Something went wrong.';$('#err').textContent=/same.*password|different from the old/i.test(m)?'Choose a password you have not used before.':/weak|characters|requirements/i.test(m)?PW.pwError:m;b.disabled=false}};
+});</script>
+</main>
+<div id="site-footer"></div>
+<script src="js/app.js"></script>
+<script src="js/authkit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/backend.js"></script>
+<script src="js/cms.js"></script>
+</body></html>

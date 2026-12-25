@@ -246,17 +246,17 @@ PW.MANUAL={updated:'December 2026',sections:[
 <p>चंद्रमा के अनुसार चलने वाले त्योहारों (जैसे दिवाली, होली और ईद) की तारीख़ें साइट की टीम डालती है। ईद की तारीख़ चाँद दिखने पर निर्भर है और एक दिन आगे-पीछे हो सकती है, इसलिए उनके आगे <b>~</b> लगा होता है।</p>`]},
 
 {id:'account',icon:'👤',t:['Account and settings','अकाउंट और सेटिंग'],b:[
-`<ul><li><b>Create an account:</b> <b>Log in</b> › <b>Create account</b>: your name, email and a password. Open the confirmation link sent to your email.</li>
+`<ul><li><b>Create an account:</b> <b>Log in</b> › <b>Create account</b>: your name, email and a password, or press <b>Continue with Google</b>. The password needs at least 15 characters with a capital letter, a number, an underscore ( _ ) and a forward slash ( / ); a strength hint shows what is missing and the eye button shows or hides it. Tick the box to agree to the Terms and Privacy Policy, then open the confirmation link sent to your email. No email? Press <b>Resend confirmation email</b>. Forgot your password? Press <b>Forgot password?</b> on the log in page.</li>
 <li><b>My designs:</b> your saved posters. <b>New poster</b> starts a fresh one.</li>
 <li><b>Settings</b> (saved to your account, so it follows you):
-<ul><li><b>Profile:</b> display name and email.</li><li><b>Look &amp; feel:</b> theme, accent colour, text size (small to extra large), reduce motion, compact layout.</li>
+<ul><li><b>Profile:</b> display name and email.</li><li><b>Change password:</b> enter your current password and a new one that follows the same rules.</li><li><b>Look &amp; feel:</b> theme, accent colour, text size (small to extra large), reduce motion, compact layout.</li>
 <li><b>Editor:</b> size for new posters, download quality (Standard, High 2×, Print 3×), rulers and grid.</li>
 <li><b>Shortcuts:</b> change the tool keys, or reset them.</li><li><b>My templates:</b> templates you published from the editor.</li></ul></li>
 <li><b>Log out</b> is in the account menu and on the Settings page.</li></ul>`,
-`<ul><li><b>अकाउंट बनाएँ:</b> <b>Log in</b> › <b>Create account</b>: अपना नाम, ईमेल और पासवर्ड। ईमेल पर आया पुष्टि वाला लिंक खोलें।</li>
+`<ul><li><b>अकाउंट बनाएँ:</b> <b>Log in</b> › <b>Create account</b>: अपना नाम, ईमेल और पासवर्ड, या <b>Continue with Google</b> दबाएँ। पासवर्ड कम से कम 15 अक्षरों का हो, जिसमें एक बड़ा अक्षर, एक संख्या, एक अंडरस्कोर ( _ ) और एक फ़ॉरवर्ड स्लैश ( / ) हो; स्ट्रेंथ संकेत बताता है कि क्या कम है और आँख का बटन पासवर्ड दिखाता या छिपाता है। Terms और Privacy Policy से सहमति का बॉक्स टिक करें, फिर ईमेल पर आया पुष्टि वाला लिंक खोलें। ईमेल नहीं मिला? <b>Resend confirmation email</b> दबाएँ। पासवर्ड भूल गए? लॉग इन पेज पर <b>Forgot password?</b> दबाएँ।</li>
 <li><b>My designs:</b> आपके सेव किए पोस्टर। <b>New poster</b> नया पोस्टर शुरू करता है।</li>
 <li><b>Settings</b> (आपके अकाउंट में सेव होती हैं, इसलिए हर डिवाइस पर साथ चलती हैं):
-<ul><li><b>Profile:</b> दिखने वाला नाम और ईमेल।</li><li><b>Look &amp; feel:</b> थीम, एक्सेंट रंग, टेक्स्ट का आकार (छोटा से बहुत बड़ा), एनिमेशन कम करना, कॉम्पैक्ट लेआउट।</li>
+<ul><li><b>Profile:</b> दिखने वाला नाम और ईमेल।</li><li><b>Change password:</b> अपना मौजूदा पासवर्ड और वही नियम मानने वाला नया पासवर्ड डालें।</li><li><b>Look &amp; feel:</b> थीम, एक्सेंट रंग, टेक्स्ट का आकार (छोटा से बहुत बड़ा), एनिमेशन कम करना, कॉम्पैक्ट लेआउट।</li>
 <li><b>Editor:</b> नए पोस्टर का आकार, डाउनलोड क्वालिटी (Standard, High 2×, Print 3×), रूलर और ग्रिड।</li>
 <li><b>Shortcuts:</b> टूल की कुंजियाँ बदलें या रीसेट करें।</li><li><b>My templates:</b> जो टेम्पलेट आपने एडिटर से प्रकाशित किए।</li></ul></li>
 <li><b>Log out</b> अकाउंट मेन्यू और Settings पेज पर है।</li></ul>`]},

@@ -542,3 +542,22 @@ body.ed-page .ed-top .sp{flex:1}
 .orsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:10px 0}.orsep:before,.orsep:after{content:'';flex:1;height:1px;background:var(--line)}
 .gbtn[hidden],.orsep[hidden]{display:none}
 [hidden]{display:none!important}
+
+/* password field: eye, strength hint, terms tick, small links */
+.pwwrap{position:relative;display:block}.pwwrap input{width:100%;padding-right:46px}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:10px;display:grid;place-items:center}
+.pweye:hover{color:var(--ink);background:var(--bg2)}
+.pwhint{margin:8px 0 2px;font-size:.82rem;color:var(--muted)}
+.pwbar{display:flex;gap:4px;margin-bottom:4px}.pwbar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.pwhint[data-lvl="1"] .pwbar i:nth-child(1){background:var(--danger,#e5484d)}
+.pwhint[data-lvl="2"] .pwbar i:nth-child(-n+2){background:#e8a500}
+.pwhint[data-lvl="3"] .pwbar i{background:var(--green,#1a9f5a)}
+.pwtxt{font-weight:600;color:var(--ink)}
+.pwhint ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.pwhint li:before{content:"○ ";opacity:.7}.pwhint li.ok{color:var(--green,#1a9f5a)}.pwhint li.ok:before{content:"✓ ";opacity:1;font-weight:700}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted);margin:10px 0;cursor:pointer}
+.tick input{margin-top:3px;width:18px;height:18px;flex:none}.tick a{color:var(--ink);text-decoration:underline}
+.lnk{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;font-size:.88rem}
+.lnk[disabled]{color:var(--muted);text-decoration:none;cursor:default}
+.msgok{color:var(--green,#1a9f5a);font-weight:600;font-size:.9rem;margin:6px 0}
+.rowlnk{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 8px}
