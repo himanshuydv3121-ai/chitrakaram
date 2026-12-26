@@ -39,6 +39,16 @@ PW.auth={
     const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:origin()+'login.html'}});
     if(r.error)throw new Error(nice(r.error));return true;
   },
+  /* confirm sign-up with the 6-digit code from the email (same email also has a link) */
+  async verifyCode(email,code){
+    email=String(email||'').trim().toLowerCase();code=String(code||'').replace(/\s+/g,'');
+    if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter your email address first.');
+    if(!/^\d{6,10}$/.test(code))throw new Error('Type the code from the email (digits only).');
+    const r=await sb.auth.verifyOtp({email,token:code,type:'signup'});
+    if(r.error)throw new Error(/expired|invalid/i.test(r.error.message||'')?'That code is wrong or has expired. Press Resend confirmation email to get a new one.':nice(r.error));
+    const u=(r.data&&r.data.user)||(r.data&&r.data.session&&r.data.session.user);
+    if(u)cache(u,await profile(u));return true;
+  },
   async forgot(email){
     email=String(email||'').trim().toLowerCase();
     if(!/^\S+@\S+\.\S+$/.test(email))throw new Error('Enter your email address first.');

@@ -34,6 +34,10 @@
   <p class="err" id="err" role="alert"></p>
   <p class="msgok" id="okm" role="status" hidden></p>
   <button class="btn pri" style="width:100%" id="go">Log in</button>
+  <div id="codeBox" hidden style="margin:14px 0 0;padding:12px;border:1px dashed var(--line);border-radius:12px">
+   <label for="code" style="font-weight:600;font-size:.9rem">Or type the code from the email</label>
+   <div style="display:flex;gap:8px;margin-top:6px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="6-digit code" style="flex:1;min-width:0"><button class="btn pri" type="button" id="codeGo">Confirm</button></div>
+  </div>
   <p id="rsRow" hidden style="margin:10px 0 0;font-size:.88rem;color:var(--muted)">Did not get the email? <button class="lnk" type="button" id="rs">Resend confirmation email</button></p>
  </form>
  <p id="gNote" style="color:var(--muted);font-size:.78rem;margin:8px 0 0" hidden>By continuing with Google you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
@@ -47,7 +51,7 @@
  if(!oauthBack&&PW.auth.current())location.replace(next);
  var $=PW.$;var pwf=PW.pwField($('#pw'),{hint:true});pwf.show(false);
  function okm(t){$('#okm').textContent=t||'';$('#okm').hidden=!t}
- function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakaram':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent='';okm('');$('#rsRow').hidden=true;$('#tk').hidden=!s;$('#fgRow').hidden=s;pwf.show(s)}
+ function mode(s){sign=s;$('#tLogin').classList.toggle('on',!s);$('#tSign').classList.toggle('on',s);$('#nm').hidden=!s;$('#go').textContent=s?'Create account':'Log in';$('#ttl').textContent=s?'Join Chitrakaram':'Welcome back';$('#pw').autocomplete=s?'new-password':'current-password';$('#err').textContent='';okm('');$('#rsRow').hidden=true;$('#codeBox').hidden=true;$('#tk').hidden=!s;$('#fgRow').hidden=s;pwf.show(s)}
  $('#tLogin').onclick=function(){mode(false)};$('#tSign').onclick=function(){mode(true)};if(P.get('mode')==='signup')mode(true);if(P.get('why'))$('#why').hidden=false;
  if(PW.backend&&PW.backend.on&&PW.auth.google){$('#gg').hidden=false;$('#or').hidden=false;
   $('#gg').onclick=async function(){$('#err').textContent='';try{await PW.auth.google(next)}catch(x){$('#err').textContent=x.message}};
@@ -62,14 +66,16 @@
   var b=$('#fg');b.disabled=true;try{await PW.auth.forgot(em);okm('If an account exists for that email, we have sent a link to reset the password. Check your inbox and spam folder.');cooldown(b,'Forgot password?',60)}catch(x){$('#err').textContent=x.message;b.disabled=false}};
  $('#rs').onclick=async function(){$('#err').textContent='';var b=$('#rs');b.disabled=true;
   try{await PW.auth.resend($('#email').value);okm('Confirmation email sent again. Check your inbox and spam folder.');cooldown(b,'Resend confirmation email',60)}catch(x){$('#err').textContent=x.message;b.disabled=false}};
+ $('#codeGo').onclick=async function(){$('#err').textContent='';var b=$('#codeGo');b.disabled=true;try{await PW.auth.verifyCode($('#email').value,$('#code').value);location.href=next}catch(x){$('#err').textContent=x.message;b.disabled=false}};
+ $('#code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('#codeGo').click()}});
  $('#f').onsubmit=async function(e){e.preventDefault();var b=$('#go');$('#err').textContent='';okm('');$('#rsRow').hidden=true;
   if(sign){if(!PW.pwOk($('#pw').value)){$('#err').textContent=PW.pwError;$('#pw').focus();return}
    if(!$('#terms').checked){$('#err').textContent='Please tick the box to agree to the Terms and Privacy Policy.';return}}
   b.disabled=true;
   try{var r;if(sign)r=await PW.auth.signup($('#name').value,$('#email').value,$('#pw').value);else r=await PW.auth.login($('#email').value,$('#pw').value);
-   if(r&&r.pending){okm('Account created! We sent a confirmation link to '+r.email+'. Click it, then log in. Check your spam folder too.');$('#rsRow').hidden=false;cooldown($('#rs'),'Resend confirmation email',60)}
+   if(r&&r.pending){okm('Account created! We sent a confirmation link to '+r.email+'. Click the button in it, or type the code below. Check your spam folder too.');$('#rsRow').hidden=false;$('#codeBox').hidden=false;cooldown($('#rs'),'Resend confirmation email',60)}
    else location.href=next}
-  catch(x){$('#err').textContent=x.message;if(/confirm your email/i.test(x.message))$('#rsRow').hidden=false}b.disabled=false};
+  catch(x){$('#err').textContent=x.message;if(/confirm your email/i.test(x.message)){$('#rsRow').hidden=false;$('#codeBox').hidden=false}}b.disabled=false};
 });</script>
 </main>
 <div id="site-footer"></div>
