@@ -6,15 +6,14 @@ var RULES=[
  ['len','At least 15 characters',function(p){return p.length>=15}],
  ['up','One capital letter (A-Z)',function(p){return /[A-Z]/.test(p)}],
  ['num','One number (0-9)',function(p){return /[0-9]/.test(p)}],
- ['us','One underscore ( _ )',function(p){return p.indexOf('_')>-1}],
- ['sl','One forward slash ( / )',function(p){return p.indexOf('/')>-1}]
+ ['us','One underscore ( _ )',function(p){return p.indexOf('_')>-1}]
 ];
 PW.pwRules=function(p){p=String(p||'');return RULES.map(function(r){return{id:r[0],label:r[1],ok:r[2](p)}})};
 PW.pwOk=function(p){return PW.pwRules(p).every(function(r){return r.ok})};
-PW.pwError='Password needs at least 15 characters, with a capital letter, a number, an underscore ( _ ) and a forward slash ( / ).';
+PW.pwError='Password needs at least 15 characters, with a capital letter, a number and an underscore ( _ ).';
 PW.pwStrength=function(p){p=String(p||'');var n=PW.pwRules(p).filter(function(r){return r.ok}).length;
  if(!p)return{n:0,lvl:0,txt:''};
- if(n<5)return{n:n,lvl:1,txt:'Weak'};
+ if(n<RULES.length)return{n:n,lvl:1,txt:'Weak'};
  return p.length>=20?{n:n,lvl:3,txt:'Strong'}:{n:n,lvl:2,txt:'Good'};};
 var EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  EYEOFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>';
