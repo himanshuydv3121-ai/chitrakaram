@@ -61,6 +61,13 @@
  var cool=0,coolT=null;function cooldown(btn,label,secs){clearInterval(coolT);var n=secs;btn.disabled=true;btn.textContent=label+' ('+n+'s)';coolT=setInterval(function(){n--;if(n<=0){clearInterval(coolT);btn.disabled=false;btn.textContent=label}else btn.textContent=label+' ('+n+'s)'},1000)}
  var backendOn=!!(PW.backend&&PW.backend.on&&PW.auth.resend);
  if(!backendOn){$('#fgRow').hidden=true}else{$('#gNote').hidden=false}
+ /* Email sign-in is switched off for now: set EMAIL_LOGIN to true to bring the tabs, the form and the divider back.
+    Only done when Google is available, so the page is never left with no way in. */
+ var EMAIL_LOGIN=false;
+ if(!EMAIL_LOGIN&&backendOn){var f=$('#f');f.parentNode.insertBefore($('#err'),f);f.parentNode.insertBefore($('#okm'),f);
+  ['.tabs','#f','#or'].forEach(function(q){document.querySelector(q).hidden=true});
+  $('#ttl').textContent='Welcome to Chitrakaram';
+  document.querySelector('.sub').textContent='Continue with your Google account to download your posters and edit them later. It is free.'}
  $('#fg').onclick=async function(){$('#err').textContent='';okm('');var em=$('#email').value;
   if(!/^\S+@\S+\.\S+$/.test((em||'').trim())){$('#err').textContent='Type your email address above first, then press Forgot password.';$('#email').focus();return}
   var b=$('#fg');b.disabled=true;try{await PW.auth.forgot(em);okm('If an account exists for that email, we have sent a link to reset the password. Check your inbox and spam folder.');cooldown(b,'Forgot password?',60)}catch(x){$('#err').textContent=x.message;b.disabled=false}};
